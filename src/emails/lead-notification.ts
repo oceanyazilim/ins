@@ -28,7 +28,7 @@ export function renderLeadEmail(l: LeadEmailData): { subject: string; text: stri
     ...(l.roomType ? [['Daire tipi', l.roomType] as [string, string]] : []),
     ...(l.listedPrice ? [['İlan edilen paket fiyatı', formatPrice(l.listedPrice)] as [string, string]] : []),
     ['Konum', [l.neighborhood, l.district, 'İstanbul'].filter(Boolean).join(' / ')],
-    ...(l.propertyState ? [['Daire durumu', l.propertyState] as [string, string]] : []),
+    ...(l.propertyState ? [['Mülk durumu', l.propertyState] as [string, string]] : []),
     ...(l.scope.length ? [['İstenen kapsam', l.scope.join(', ')] as [string, string]] : []),
     ['Ad soyad', l.name],
     ['Telefon', formatPhone(l.phone)],

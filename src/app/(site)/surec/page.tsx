@@ -55,13 +55,21 @@ export default function SurecPage() {
         </Container>
       </Section>
 
-      <ProcessSection title="Ev boyama işlerinde süreç daha kısadır" />
+      <ProcessSection
+        title="Tadilat işlerinde süreç daha kısadır"
+        steps={[
+          { title: 'İhtiyacınızı Paylaşın', text: 'Yapının konumunu, türünü ve beklentinizi teklif formundan ya da telefonla iletin.' },
+          { title: 'Yerinde Keşif', text: 'Teknik ekibimiz mevcut durumu yerinde inceler, ölçüm ve tespitleri yapar.' },
+          { title: 'Teklif ve İş Programı', text: 'Kapsamı açıkça gösteren teklif ve uygulama takvimi hazırlanır.' },
+          { title: 'Uygulama ve Teslim', text: 'İş programa göre yürütülür ve tamamlandığında birlikte kontrol edilerek teslim edilir.' },
+        ]}
+      />
       <Section flush tone="soft">
         <Container>
           <p className="max-w-3xl text-muted">
-            Daire boyama ve küçük ölçekli tadilat işlerinde yukarıdaki dört adım izlenir. Ayrıntılar için{' '}
-            <Link href="/ev-boyama" className="text-link">
-              ev boyama hizmeti
+            Komple tadilat, cephe yenileme ve benzeri küçük ölçekli işlerde yukarıdaki dört adım izlenir. Kat karşılığı projelerinin ayrıntıları için{' '}
+            <Link href="/kat-karsiligi" className="text-link">
+              kat karşılığı inşaat
             </Link>{' '}
             sayfasına bakabilirsiniz.
           </p>

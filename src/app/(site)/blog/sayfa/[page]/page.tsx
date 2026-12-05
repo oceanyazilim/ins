@@ -28,7 +28,7 @@ export default async function BlogPagedPage({ params }: Props) {
         { name: `Sayfa ${n}`, path: `/blog/sayfa/${n}` },
       ]}
       title={`Rehber ve yazılar — Sayfa ${n}`}
-      lead="Ev boyama, renk seçimi, tadilat planlama ve yapı konularında işinize yarayacak rehberler."
+      lead="Kat karşılığı, kentsel dönüşüm, inşaat maliyetleri ve tadilat planlama konularında işinize yarayacak rehberler."
       posts={items}
       page={n}
       pages={pages}

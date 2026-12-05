@@ -1,11 +1,11 @@
 import 'server-only';
 import { renderMarkdown } from '@/lib/markdown';
 import { fillTokens, unlinkMissingPosts, type TokenContext } from '@/lib/tokens';
-import { getActiveAreas, getPackages, getPosts, getSettings } from './data';
+import { getActiveAreas, getAllActivePackages, getPosts, getSettings } from './data';
 
 /** İçerik yer tutucuları ({{fiyat:2+1}}, {{bolgeler}}, {{telefon}}, {{eposta}}) için merkezi veri. */
 export async function getTokenContext(): Promise<TokenContext> {
-  const [packages, areas, settings] = await Promise.all([getPackages(), getActiveAreas(), getSettings()]);
+  const [packages, areas, settings] = await Promise.all([getAllActivePackages(), getActiveAreas(), getSettings()]);
   return { packages, areaNames: areas.map((a) => a.name), phone: settings.contact.phone, email: settings.contact.emails[0] };
 }
 

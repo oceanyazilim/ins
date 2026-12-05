@@ -27,13 +27,10 @@ export async function getIndexableRoutes(): Promise<IndexableRoute[]> {
 
   const routes: IndexableRoute[] = [
     { path: '/', group: 'sayfa', lastModified: pkgUpdated },
-    { path: '/ev-boyama', group: 'sayfa', lastModified: pkgUpdated },
-    { path: '/boya-fiyatlari', group: 'sayfa', lastModified: pkgUpdated },
     { path: '/teklif-al', group: 'sayfa' },
     { path: '/hizmetler', group: 'sayfa' },
     { path: '/projeler', group: 'sayfa', lastModified: latest(projects.map((p) => p.updatedAt)) },
     { path: '/blog', group: 'sayfa', lastModified: postsUpdated },
-    { path: '/hizmet-bolgeleri', group: 'sayfa', lastModified: latest(areas.map((a) => a.updatedAt)) },
     { path: '/iletisim', group: 'sayfa' },
     { path: '/kurumsal', group: 'kurumsal' },
     { path: '/surec', group: 'kurumsal' },

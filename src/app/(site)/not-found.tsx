@@ -6,8 +6,8 @@ import { Container } from '@/components/ui/primitives';
 export const metadata: Metadata = { title: 'Sayfa bulunamadı | Ocean İnşaat', robots: { index: false, follow: true } };
 
 const LINKS = [
-  ['Ev Boyama', '/ev-boyama'],
-  ['Boya Fiyatları', '/boya-fiyatlari'],
+  ['Kat Karşılığı İnşaat', '/kat-karsiligi'],
+  ['Anahtar Teslim İnşaat', '/hizmetler/anahtar-teslim-insaat'],
   ['Hizmetlerimiz', '/hizmetler'],
   ['Projelerimiz', '/projeler'],
   ['Blog', '/blog'],

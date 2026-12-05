@@ -1,6 +1,6 @@
 # Ocean İnşaat — Web Platformu v3
 
-Sancaktepe merkezli ev boyama, boya badana, tadilat ve inşaat hizmetleri için kurumsal web sitesi, teklif toplama sistemi ve yönetim paneli.
+Sancaktepe merkezli müteahhitlik firması (kat karşılığı, anahtar teslim inşaat, kentsel dönüşüm, tadilat) için kurumsal web sitesi, teklif toplama sistemi ve yönetim paneli.
 
 - **Canlı alan adı:** https://oceaninsaat.com.tr
 - **Teknoloji:** Next.js 16 (App Router, React 19), TypeScript, Tailwind CSS 4, PostgreSQL, Drizzle ORM, Zod, React Hook Form, Vitest, Playwright

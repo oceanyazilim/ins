@@ -16,29 +16,18 @@ const jsonLd = (page: Page) =>
   page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.flatMap((e) => JSON.parse(e.textContent ?? '[]')) as Record<string, unknown>[]);
 
 test.describe('Teklif akışı', () => {
-  test('2+1 paketi seçilir, 30.000 TL görülür, talep oluşur ve yönetim panelinde görünür', async ({ page }) => {
+  test('ana sayfadan kat karşılığı talebi oluşur ve yönetim panelinde görünür', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yaşam Alanlarınıza Yeni Bir Görünüm.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Arsanızdan anahtarınıza, güvenle inşa ediyoruz.');
+    await expect(page.locator('main')).not.toContainText(/ev boyama|boya badana/i);
 
-    // Paket seçimi
-    const selector = page.getByTestId('pricing-selector');
-    await selector.scrollIntoViewIfNeeded();
-    await selector.getByText('2+1', { exact: true }).click();
-    await expect(page.getByTestId('selector-price')).toHaveText('30.000 TL');
-    await page.getByTestId('selector-cta').click();
+    // Hero çağrısı hizmeti seçili olarak teklif formuna götürür
+    await page.getByRole('link', { name: /Arsanızı Değerlendirelim/ }).first().click();
+    await expect(page).toHaveURL(/\/teklif-al\?hizmet=kat-karsiligi/);
 
-    // Teklif formu: seçim korunur
-    await expect(page).toHaveURL(/\/teklif-al\?paket=2-1-daire-boyama/);
-    await expect(page.getByTestId('quote-selected-package')).toContainText('30.000 TL');
-
-    // Kapsam (isteğe bağlı)
-    await expect(page.getByRole('heading', { name: 'Neleri yaptırmak istiyorsunuz?' })).toBeVisible();
-    await page.getByLabel('Duvar boya').check();
-    await page.getByLabel('Tavan boya').check();
-    await page.getByTestId('quote-next').click();
-
-    // Daire durumu
-    await page.getByLabel('Eşyalı').check();
+    // Mülk durumu
+    await expect(page.getByRole('heading', { name: 'Mülkün şu anki durumu nedir?' })).toBeVisible();
+    await page.getByLabel('Boş arsa').check();
     await page.getByTestId('quote-next').click();
 
     // Konum: ilçe zorunlu
@@ -46,7 +35,7 @@ test.describe('Teklif akışı', () => {
     await expect(page.getByText('Lütfen ilçe seçin.')).toBeVisible();
     await page.getByLabel(/^İlçe/).selectOption('Sancaktepe');
     await page.getByLabel(/^Mahalle/).fill('Sarıgazi');
-    await page.getByLabel(/^Açıklama/).fill('E2E test talebi: salon ve iki oda.');
+    await page.getByLabel(/^Açıklama/).fill('E2E test talebi: 450 m² imarlı arsa.');
     await page.getByTestId('quote-next').click();
 
     // Fotoğraf adımı atlanır
@@ -63,9 +52,8 @@ test.describe('Teklif akışı', () => {
 
     // Özet
     const summary = page.getByTestId('quote-summary');
-    await expect(summary).toContainText('Ev Boyama');
-    await expect(summary).toContainText('2+1');
-    await expect(summary).toContainText('30.000 TL');
+    await expect(summary).toContainText('Kat Karşılığı İnşaat');
+    await expect(summary).toContainText('Boş arsa');
     await expect(summary).toContainText('Sarıgazi / Sancaktepe / İstanbul');
     await page.getByTestId('quote-submit').click();
 
@@ -81,10 +69,8 @@ test.describe('Teklif akışı', () => {
     await expect(row).toHaveCount(1);
     await expect(row).toContainText('E2E Test Müşterisi');
     await expect(row).toContainText('Sancaktepe');
-    await expect(row).toContainText('30.000 TL');
     await row.getByRole('link', { name: 'Aç' }).click();
     await expect(page.getByTestId('lead-name')).toHaveText('E2E Test Müşterisi');
-    await expect(page.getByText('Duvar boya, Tavan boya')).toBeVisible();
     await expect(page.getByText('Ticari ileti: hayır')).toBeVisible();
 
     // Durum güncellenir
@@ -95,46 +81,40 @@ test.describe('Teklif akışı', () => {
     await expect(page.getByText('Yeni → İletişime geçildi')).toBeVisible();
   });
 
-  test('4+1 daire için fiyat uydurulmaz', async ({ page }) => {
-    await page.goto('/teklif-al?hizmet=ev-boyama');
-    await page.getByText('4+1', { exact: true }).click();
-    await expect(page.getByTestId('quote-price-note')).toContainText('ilan edilmiş bir paket fiyatı yoktur');
-    await expect(page.getByTestId('quote-price-note')).not.toContainText('TL');
+  test('ev boyama seçeneği teklif formunda yer almaz', async ({ page }) => {
+    await page.goto('/teklif-al');
+    await expect(page.getByLabel('Kat Karşılığı İnşaat')).toBeVisible();
+    await expect(page.getByLabel('Ev Boyama')).toHaveCount(0);
+    await expect(page.getByLabel('Boya Badana')).toHaveCount(0);
   });
 });
 
 test.describe('Hizmet bölgeleri', () => {
-  test('Sultanbeyli ve pasif ilçeler hiçbir standart seçenekte yoktur', async ({ page }) => {
-    await page.goto('/teklif-al?paket=1-1-daire-boyama');
-    await page.getByTestId('quote-next').click();
+  test('Sultanbeyli hiçbir standart seçenekte yoktur', async ({ page }) => {
+    await page.goto('/teklif-al?hizmet=kat-karsiligi');
     await page.getByTestId('quote-next').click();
     const options = await page.getByLabel(/^İlçe/).locator('option').allTextContents();
     expect(options).toEqual(['Seçin', 'Sancaktepe', 'Çekmeköy', 'Ümraniye', 'Kadıköy', 'Üsküdar', 'Listede yok']);
 
-    for (const path of ['/', '/hizmet-bolgeleri', '/ev-boyama', '/boya-fiyatlari', '/iletisim', '/sancaktepe-ev-boyama', '/sitemap.xml']) {
+    for (const path of ['/', '/iletisim', '/hizmetler', '/konum/sancaktepe-insaat-firmasi', '/sitemap.xml']) {
       const res = await page.request.get(path);
       const body = (await res.text()).toLocaleLowerCase('tr');
       expect(body, path).not.toContain('sultanbeyli');
-      expect(body, path).not.toContain('pendik-ev-boyama');
     }
-    for (const path of ['/sultanbeyli-ev-boyama', '/pendik-ev-boyama', '/kartal-ev-boyama']) {
-      expect((await page.request.get(path)).status(), path).toBe(404);
-    }
+    expect((await page.request.get('/sultanbeyli-ev-boyama')).status()).toBe(404);
   });
 
-  test('aktif lokasyon sayfaları özgün başlıklarla yayındadır', async ({ page }) => {
-    const pages = { '/sancaktepe-ev-boyama': 'Sancaktepe Ev Boyama ve Boya Badana Hizmetleri', '/cekmekoy-ev-boyama': 'Çekmeköy Ev Boyama ve Boya Badana', '/umraniye-ev-boyama': 'Ümraniye Ev Boyama Hizmeti', '/kadikoy-ev-boyama': 'Kadıköy Ev Boyama ve Boya Badana', '/uskudar-ev-boyama': 'Üsküdar Ev Boyama Hizmeti' };
-    for (const [path, h1] of Object.entries(pages)) {
+  test('inşaat faaliyet bölgesi sayfaları yayındadır', async ({ page }) => {
+    for (const path of ['/konum/sancaktepe-insaat-firmasi', '/konum/umraniye-insaat-firmasi', '/konum/istanbul-insaat-firmasi']) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
+      await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${path}`);
-      await expect(page.getByTestId('price-2+1')).toHaveText('30.000 TL');
     }
   });
 });
 
 test.describe('Fiyat yönetimi', () => {
-  test('yönetici 1+1 fiyatını değiştirir; ana sayfa, fiyat sayfası ve schema aynı fiyatı gösterir', async ({ page }) => {
+  test('paket fiyatı panelden değiştirilebilir; ev boyama yayında olmadığı için sitede fiyat görünmez', async ({ page }) => {
     await login(page);
     await page.goto('/admin/fiyatlar');
     await page.getByRole('row', { name: /1\+1 Ev Boyama/ }).getByRole('link', { name: 'Düzenle' }).click();
@@ -144,19 +124,7 @@ test.describe('Fiyat yönetimi', () => {
     await expect(page.getByTestId('price-history')).toContainText('25.000 TL → 26.500 TL');
 
     await page.goto('/');
-    await expect(page.getByTestId('price-1+1')).toHaveText('26.500 TL');
-    await expect(page.locator('main')).not.toContainText('25.000 TL');
-
-    await page.goto('/boya-fiyatlari');
-    await expect(page.getByTestId('table-price-1+1')).toHaveText('26.500 TL');
-    const offers = (await jsonLd(page)).flatMap((n) => (n.offers as { price: number; priceCurrency: string; name: string }[] | undefined) ?? []);
-    expect(offers.map((o) => [o.name, o.price, o.priceCurrency])).toEqual([['1+1 Ev Boyama', 26500, 'TRY'], ['2+1 Ev Boyama', 30000, 'TRY'], ['3+1 Ev Boyama', 35000, 'TRY']]);
-
-    await page.goto('/ev-boyama/1-1-daire-boyama');
-    await expect(page.getByTestId('package-price')).toHaveText('26.500 TL');
-    // SSS metnindeki yer tutucu da güncellenir
-    await page.goto('/');
-    await expect(page.locator('#sss')).toContainText('26.500 TL');
+    await expect(page.locator('main')).not.toContainText('26.500 TL');
 
     // Fiyat eski değerine döndürülür
     await page.goto('/admin/fiyatlar');
@@ -164,8 +132,6 @@ test.describe('Fiyat yönetimi', () => {
     await page.getByLabel('Fiyat (TRY)').fill('25000');
     await page.getByRole('button', { name: 'Paketi kaydet' }).click();
     await expect(page.getByTestId('flash-ok')).toBeVisible();
-    await page.goto('/');
-    await expect(page.getByTestId('price-1+1')).toHaveText('25.000 TL');
   });
 
   test('yönetim paneli oturumsuz erişime kapalıdır', async ({ page, request }) => {
@@ -189,13 +155,13 @@ test.describe('Fiyat yönetimi', () => {
     await expect(page.getByTestId('flash-error')).toContainText('eklenemez');
 
     await page.goto('/admin/yonlendirmeler');
-    await page.getByLabel('Eski adres').fill('/eski-boya-sayfasi');
-    await page.getByLabel('Yeni adres').fill('/boya-fiyatlari');
+    await page.getByLabel('Eski adres').fill('/eski-kampanya-sayfasi');
+    await page.getByLabel('Yeni adres').fill('/kat-karsiligi');
     await page.getByRole('button', { name: 'Ekle' }).click();
     await expect(page.getByTestId('flash-ok')).toBeVisible();
-    const res = await page.request.get('/eski-boya-sayfasi', { maxRedirects: 0 });
+    const res = await page.request.get('/eski-kampanya-sayfasi', { maxRedirects: 0 });
     expect(res.status()).toBe(308);
-    expect(res.headers().location).toContain('/boya-fiyatlari');
+    expect(res.headers().location).toContain('/kat-karsiligi');
 
     await page.getByLabel('Eski adres').fill('/baska-eski');
     await page.getByLabel('Yeni adres').fill('/teklif-formu');
@@ -211,18 +177,26 @@ test.describe('Teknik SEO', () => {
     expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    for (const p of ['', '/ev-boyama', '/boya-fiyatlari', '/ev-boyama/2-1-daire-boyama', '/sancaktepe-ev-boyama', '/cekmekoy-ev-boyama', '/umraniye-ev-boyama', '/hizmetler/ic-cephe-boyama', '/projeler/sancaktepe-atak-apartmani-1', '/blog/anahtar-teslim-insaat-nedir', '/kurumsal']) {
+    for (const p of ['', '/kat-karsiligi', '/hizmetler/anahtar-teslim-insaat', '/hizmetler/kentsel-donusum', '/konum/sancaktepe-insaat-firmasi', '/projeler/sancaktepe-atak-apartmani-1', '/blog/anahtar-teslim-insaat-nedir', '/kurumsal']) {
       expect(sitemap, p).toContain(`<loc>${SITE}${p}</loc>`);
     }
     expect(sitemap).not.toContain('/admin');
     expect(sitemap).not.toContain('://www.oceaninsaat');
-    // İncelemedeki (yayınlanmamış) yazı site haritasında yer almaz
-    expect(sitemap).not.toContain('/blog/ev-boyama-kac-gun-surer');
+    // Ev boyama adresleri site haritasında yer almaz
+    for (const p of ['/ev-boyama', '/boya-fiyatlari', '-ev-boyama<', '/hizmetler/boya-badana', '/blog/ev-boyama-kac-gun-surer']) expect(sitemap, p).not.toContain(p);
 
     expect((await request.get('/olmayan-sayfa')).status()).toBe(404);
     expect((await request.get('/blog/olmayan-yazi')).status()).toBe(404);
-    expect((await request.get('/blog/ev-boyama-kac-gun-surer')).status()).toBe(404);
-    for (const [from, to] of [['/teklif-formu', '/teklif-al'], ['/hizmetler/ic-dis-cephe-boya', '/hizmetler/ic-cephe-boyama'], ['/hakkimizda', '/kurumsal'], ['/projelerimiz', '/projeler']]) {
+    for (const [from, to] of [
+      ['/teklif-formu', '/teklif-al'],
+      ['/hizmetler/ic-dis-cephe-boya', '/hizmetler/dis-cephe-yenileme'],
+      ['/hakkimizda', '/kurumsal'],
+      ['/projelerimiz', '/projeler'],
+      ['/ev-boyama', '/hizmetler/ev-tadilati'],
+      ['/boya-fiyatlari', '/hizmetler/ev-tadilati'],
+      ['/sancaktepe-ev-boyama', '/konum/sancaktepe-insaat-firmasi'],
+      ['/blog/ev-boyama-kac-gun-surer', '/blog'],
+    ]) {
       const res = await request.get(from!, { maxRedirects: 0 });
       expect(res.status(), from).toBe(308);
       expect(res.headers().location, from).toBe(to);
@@ -234,7 +208,7 @@ test.describe('Teknik SEO', () => {
   test('her önemli sayfada benzersiz başlık, açıklama, canonical ve tek H1 vardır; içerik sunucudan gelir', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
-    const paths = ['/', '/ev-boyama', '/boya-fiyatlari', '/ev-boyama/1-1-daire-boyama', '/ev-boyama/2-1-daire-boyama', '/ev-boyama/3-1-daire-boyama', '/teklif-al', '/hizmetler', '/hizmetler/boya-badana', '/hizmetler/ev-tadilati', '/projeler', '/blog', '/hizmet-bolgeleri', '/sancaktepe-ev-boyama', '/cekmekoy-ev-boyama', '/umraniye-ev-boyama', '/kurumsal', '/iletisim'];
+    const paths = ['/', '/kat-karsiligi', '/teklif-al', '/hizmetler', '/hizmetler/anahtar-teslim-insaat', '/hizmetler/kentsel-donusum', '/hizmetler/ev-tadilati', '/projeler', '/blog', '/konum/sancaktepe-insaat-firmasi', '/konum/umraniye-insaat-firmasi', '/kurumsal', '/iletisim'];
     const titles = new Set<string>();
     const descriptions = new Set<string>();
     for (const path of paths) {
@@ -253,31 +227,29 @@ test.describe('Teknik SEO', () => {
       await expect(page.locator('h1'), path).toBeVisible();
       await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute('content', /index, follow/);
     }
-    // Fiyatlar JS olmadan ilk HTML'de bulunur
-    await page.goto('/boya-fiyatlari');
-    await expect(page.getByTestId('price-table')).toContainText('30.000 TL');
+    // Ana içerik JS olmadan ilk HTML'de bulunur
     await page.goto('/');
-    await expect(page.getByTestId('price-3+1')).toBeVisible();
+    await expect(page.locator('main')).toContainText('Kat Karşılığı İnşaat');
     await ctx.close();
   });
 
   test('iletişim bağlantıları güncel numara ve adreslerle çalışır', async ({ page }) => {
     await page.goto('/iletisim');
-    await expect(page.locator('main a[href="tel:+905330392221"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="tel:+905327660683"]').first()).toBeVisible();
     await expect(page.locator('main a[href="mailto:destek@oceaninsaat.com.tr"]')).toBeVisible();
     await expect(page.locator('main a[href="mailto:info@oceaninsaat.com.tr"]')).toBeVisible();
-    const wa = await page.locator('main a[href^="https://wa.me/905330392221"]').first().getAttribute('href');
+    const wa = await page.locator('main a[href^="https://wa.me/905327660683"]').first().getAttribute('href');
     expect(decodeURIComponent(wa!)).toContain('Merhaba Ocean İnşaat');
     const html = await page.content();
-    expect(html).not.toContain('532 766 06 83');
-    expect(html).not.toContain('905327660683');
-    const business = (await jsonLd(page)).find((n) => Array.isArray(n['@type']) && (n['@type'] as string[]).includes('HousePainter'));
-    expect(business?.telephone).toBe('+90 533 039 22 21');
+    expect(html).not.toContain('533 039 22 21');
+    expect(html).not.toContain('905330392221');
+    const business = (await jsonLd(page)).find((n) => n['@type'] === 'GeneralContractor');
+    expect(business?.telephone).toBe('+90 532 766 06 83');
   });
 });
 
 test.describe('Erişilebilirlik ve responsive', () => {
-  for (const path of ['/', '/boya-fiyatlari', '/ev-boyama', '/teklif-al', '/sancaktepe-ev-boyama', '/blog/salon-icin-boya-renkleri', '/iletisim']) {
+  for (const path of ['/', '/hizmetler', '/kat-karsiligi', '/teklif-al', '/konum/sancaktepe-insaat-firmasi', '/blog/anahtar-teslim-insaat-nedir', '/iletisim']) {
     test(`axe: ${path} sayfasında ciddi erişilebilirlik ihlali yok`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
@@ -290,7 +262,7 @@ test.describe('Erişilebilirlik ve responsive', () => {
   test('320–1920 px arasında yatay taşma yok', async ({ page }) => {
     for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ['/', '/boya-fiyatlari', '/teklif-al', '/hizmetler']) {
+      for (const path of ['/', '/kat-karsiligi', '/teklif-al', '/hizmetler']) {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${path} @ ${width}px`).toBeLessThanOrEqual(0);

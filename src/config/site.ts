@@ -8,9 +8,9 @@ export type OpeningHours = { days: string; dayCodes: string[]; opens: string | n
 export type SiteSettings = {
   company: { name: string; legalName: string; foundingYear: number | null; description: string };
   contact: {
-    /** E.164 biçiminde: +905330392221 */
+    /** E.164 biçiminde: +905327660683 */
     phone: string;
-    /** Yalnızca rakam, ülke koduyla: 905330392221. Boşsa WhatsApp bağlantıları gösterilmez. */
+    /** Yalnızca rakam, ülke koduyla: 905327660683. Boşsa WhatsApp bağlantıları gösterilmez. */
     whatsapp: string;
     emails: string[];
   };
@@ -27,11 +27,11 @@ export const defaultSettings: SiteSettings = {
     legalName: 'Ocean İnşaat Taahhüt ve Ticaret',
     foundingYear: 2014,
     description:
-      'Ocean İnşaat; Sancaktepe merkezli olarak ev boyama, boya badana ve tadilat hizmetleri ile konut, enerji ve turizm projelerinde uygulama, taşeronluk ve proje koordinasyonu hizmetleri sunar.',
+      'Ocean İnşaat; Sancaktepe merkezli bir müteahhitlik firmasıdır. Kat karşılığı inşaat, anahtar teslim konut ve villa, kentsel dönüşüm ve ticari yapı projelerinin yanı sıra tadilat, dış cephe ve yalıtım hizmetleri sunar.',
   },
   contact: {
-    phone: '+905330392221',
-    whatsapp: '905330392221',
+    phone: '+905327660683',
+    whatsapp: '905327660683',
     emails: ['destek@oceaninsaat.com.tr', 'info@oceaninsaat.com.tr'],
   },
   address: { district: 'Sancaktepe', city: 'İstanbul', country: 'TR', street: '', showStreet: false },
@@ -48,7 +48,7 @@ export const defaultSettings: SiteSettings = {
     x: 'https://x.com/oceaninsaat',
   },
   analytics: { ga4Id: '', gscVerification: '' },
-  announcement: 'Sancaktepe ve yakın çevresinde profesyonel ev boyama',
+  announcement: 'Sancaktepe merkezli müteahhitlik · Kat karşılığı ve anahtar teslim inşaat',
 };
 
 /** Hiçbir koşulda hizmet bölgesi olarak tanımlanamayacak adlar (slug biçiminde). */

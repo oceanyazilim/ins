@@ -9,7 +9,7 @@ export const about = {
   paragraphs: [
     'Ocean İnşaat; konut, enerji ve turizm projelerinde taşeronluk, aracılık, uygulama ve koordinasyon hizmetleri sunar. Merkez ekibimiz mühendis, mimar ve saha teknisyenlerinden oluşur; şantiye organizasyonları deneyimli inşaat mühendisleri tarafından yürütülür.',
     'Yapıya, çevreye, çalışana ve iş ortağına karşı sorumluluğumuz her kararımızda ölçüttür. Şeffaf sözleşme, düzenli raporlama, zamanında teslim ve satış sonrası destek Ocean İnşaat kültürünün ayrılmaz parçalarıdır.',
-    'Bu birikimi bugün Sancaktepe merkezli ev boyama, boya badana ve tadilat hizmetlerimize de taşıyoruz: bir yapının tamamında uyguladığımız planlama ve işçilik disiplinini, tek bir dairenin duvarlarında da aynı özenle uyguluyoruz.',
+    'Sancaktepe merkezli ekibimizle kat karşılığı, anahtar teslim inşaat ve kentsel dönüşüm projelerinde arsa sahiplerine ve yatırımcılara uçtan uca hizmet veriyoruz; mevcut yapıların tadilat, cephe ve yalıtım işlerini de aynı mühendislik disipliniyle yürütüyoruz.',
   ],
   mission: 'Yatırımcılarımıza güvenle inşa edilmiş, uzun ömürlü ve enerji verimli yapılar teslim ederek Türkiye’nin yapı standartlarının yükselmesine katkı sağlamak.',
   vision: 'Konut, enerji ve turizm projelerinde tercih edilen; taşeronluk, aracılık ve koordinasyon başlıklarında referans gösterilen bir çözüm ortağı olmak.',

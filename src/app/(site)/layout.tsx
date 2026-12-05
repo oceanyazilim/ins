@@ -8,8 +8,9 @@ import { SiteClient } from '@/components/site/site-client';
 import { buildNavigation, footerServiceLinks } from '@/config/navigation';
 import { formatPhone, whatsappUrl } from '@/lib/format';
 import { JsonLdScript, SITE_URL } from '@/seo';
+import legacy from '@content/legacy/legacy.json';
 import { businessSchema, websiteSchema } from '@/seo/schema';
-import { areaPath, getActiveAreas, getAreaPages, getPackages, getSettings } from '@/server/data';
+import { getSettings } from '@/server/data';
 
 // Yönetim panelindeki değişiklikler revalidatePath ile anında yansır; bu süre yalnızca emniyet payıdır.
 export const revalidate = 3600;
@@ -20,10 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [settings, packages, areas, areaPages] = await Promise.all([getSettings(), getPackages(), getActiveAreas(), getAreaPages()]);
+  const settings = await getSettings();
   const { contact } = settings;
   const phoneDisplay = formatPhone(contact.phone);
-  const nav = buildNavigation(packages, areas);
+  const nav = buildNavigation();
+  const regions = legacy.konum.map((k) => ({ label: k.title, href: `/konum/${k.slug}` }));
 
   return (
     <div className="has-floating-bar-wrapper flex min-h-dvh flex-col">
@@ -56,7 +58,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         {children}
       </main>
 
-      <Footer settings={settings} services={footerServiceLinks} areas={areaPages.map((a) => ({ label: `${a.name} Ev Boyama`, href: areaPath(a.slug) }))} />
+      <Footer settings={settings} services={footerServiceLinks} areas={regions} />
 
       {/* Mobil sabit iletişim çubuğu: tek satır, içerik için altta boşluk ayrılır */}
       <nav
@@ -73,7 +75,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           {contact.whatsapp && (
             <li>
               <a
-                href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, ev boyama hizmetiniz hakkında bilgi almak istiyorum.')}
+                href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, hizmetleriniz hakkında bilgi almak istiyorum.')}
                 rel="noopener noreferrer"
                 target="_blank"
                 data-event="click_whatsapp"
@@ -95,7 +97,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </nav>
 
       <SiteClient ga4Id={settings.analytics.ga4Id} />
-      <JsonLdScript data={[businessSchema(SITE_URL, settings, areas.map((a) => a.name)), websiteSchema(SITE_URL, settings)]} />
+      <JsonLdScript data={[businessSchema(SITE_URL, settings, ['Sancaktepe', 'Ümraniye', 'Pendik', 'Çekmeköy']), websiteSchema(SITE_URL, settings)]} />
     </div>
   );
 }

@@ -1,33 +1,32 @@
 import type { NavItem } from '@/components/site/header';
 
-type Pkg = { slug: string; name: string };
-type Area = { slug: string; name: string };
-
-/** Üst menü: paketler ve bölgeler veritabanından gelir, böylece panelden yapılan değişiklik menüye yansır. */
-export function buildNavigation(packages: Pkg[], areas: Area[]): NavItem[] {
+/** Üst menü: müteahhitlik hizmetleri öne çıkar. */
+export function buildNavigation(): NavItem[] {
   return [
     {
-      label: 'Ev Boyama',
-      href: '/ev-boyama',
+      label: 'Müteahhitlik',
+      href: '/hizmetler/anahtar-teslim-insaat',
       children: [
-        { label: 'Ev Boyama Hizmeti', href: '/ev-boyama', note: 'Hizmetin kapsamı ve süreç' },
-        ...packages.map((p) => ({ label: p.name, href: `/ev-boyama/${p.slug}` })),
-        { label: 'İç Cephe Boyama', href: '/hizmetler/ic-cephe-boyama' },
-        { label: 'Boya Badana', href: '/hizmetler/boya-badana' },
+        { label: 'Kat Karşılığı İnşaat', href: '/kat-karsiligi', note: 'Arsa sahipleri için pay esaslı model' },
+        { label: 'Anahtar Teslim İnşaat', href: '/hizmetler/anahtar-teslim-insaat' },
+        { label: 'Kentsel Dönüşüm', href: '/hizmetler/kentsel-donusum' },
+        { label: 'Konut ve Apartman İnşaatı', href: '/hizmetler/konut-insaati' },
+        { label: 'Villa İnşaatı', href: '/hizmetler/villa-insaati' },
+        { label: 'Ticari Yapı İnşaatı', href: '/hizmetler/ticari-yapi-insaati' },
+        { label: 'Bina Güçlendirme', href: '/hizmetler/bina-guclendirme' },
       ],
     },
-    { label: 'Boya Fiyatları', href: '/boya-fiyatlari' },
     {
-      label: 'Hizmetlerimiz',
+      label: 'Tadilat & Yenileme',
       href: '/hizmetler',
       children: [
         { label: 'Tüm Hizmetler', href: '/hizmetler' },
-        { label: 'Komple Ev Tadilatı', href: '/hizmetler/ev-tadilati' },
-        { label: 'Mutfak Tadilatı', href: '/hizmetler/mutfak-tadilati' },
-        { label: 'Banyo Tadilatı', href: '/hizmetler/banyo-tadilati' },
-        { label: 'Alçı ve Sıva', href: '/hizmetler/alci-siva' },
-        { label: 'Elektrik Tesisatı', href: '/hizmetler/elektrik-tesisati' },
-        { label: 'Anahtar Teslim İnşaat', href: '/hizmetler/anahtar-teslim-insaat' },
+        { label: 'Komple Tadilat', href: '/hizmetler/ev-tadilati' },
+        { label: 'Ofis ve Mağaza Tadilatı', href: '/hizmetler/ofis-tadilati' },
+        { label: 'Dış Cephe Yenileme', href: '/hizmetler/dis-cephe-yenileme' },
+        { label: 'Mantolama ve Yalıtım', href: '/hizmetler/mantolama' },
+        { label: 'Mimari Projelendirme', href: '/hizmetler/mimari-projelendirme' },
+        { label: 'İnşaat Danışmanlığı', href: '/hizmetler/insaat-danismanligi' },
       ],
     },
     { label: 'Projelerimiz', href: '/projeler' },
@@ -37,8 +36,7 @@ export function buildNavigation(packages: Pkg[], areas: Area[]): NavItem[] {
       children: [
         { label: 'Hakkımızda', href: '/kurumsal' },
         { label: 'Çalışma Süreci', href: '/surec' },
-        { label: 'Kat Karşılığı İnşaat', href: '/kat-karsiligi' },
-        { label: 'Hizmet Bölgeleri', href: '/hizmet-bolgeleri', note: areas.map((a) => a.name).join(', ') },
+        { label: 'Faaliyet Bölgeleri', href: '/konum/istanbul-insaat-firmasi', note: 'İstanbul, Kocaeli, Gebze' },
       ],
     },
     { label: 'Blog', href: '/blog' },
@@ -47,10 +45,10 @@ export function buildNavigation(packages: Pkg[], areas: Area[]): NavItem[] {
 }
 
 export const footerServiceLinks = [
-  { label: 'Ev Boyama', href: '/ev-boyama' },
-  { label: 'Boya Fiyatları', href: '/boya-fiyatlari' },
-  { label: 'İç Cephe Boyama', href: '/hizmetler/ic-cephe-boyama' },
-  { label: 'Boya Badana', href: '/hizmetler/boya-badana' },
-  { label: 'Komple Ev Tadilatı', href: '/hizmetler/ev-tadilati' },
+  { label: 'Kat Karşılığı İnşaat', href: '/kat-karsiligi' },
+  { label: 'Anahtar Teslim İnşaat', href: '/hizmetler/anahtar-teslim-insaat' },
+  { label: 'Kentsel Dönüşüm', href: '/hizmetler/kentsel-donusum' },
+  { label: 'Konut ve Villa İnşaatı', href: '/hizmetler/konut-insaati' },
+  { label: 'Komple Tadilat', href: '/hizmetler/ev-tadilati' },
   { label: 'Tüm Hizmetler', href: '/hizmetler' },
 ];

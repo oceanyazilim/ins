@@ -148,7 +148,7 @@ describe('hizmet bölgesi filtreleme', () => {
 });
 
 describe('teklif formu doğrulaması', () => {
-  const base = { serviceType: 'ev-boyama', roomType: '2+1', district: 'Sancaktepe', name: 'Ayşe Yılmaz', phone: '0533 123 45 67', kvkk: true };
+  const base = { serviceType: 'kat-karsiligi', district: 'Sancaktepe', name: 'Ayşe Yılmaz', phone: '0533 123 45 67', kvkk: true };
   it('geçerli talebi kabul eder ve telefonu normalleştirir', () => {
     const r = quoteSchema.safeParse(base);
     expect(r.success).toBe(true);
@@ -158,9 +158,9 @@ describe('teklif formu doğrulaması', () => {
       expect(r.data.scopeOptions).toEqual([]);
     }
   });
-  it('boya hizmetinde daire tipi zorunludur', () => {
-    const r = quoteSchema.safeParse({ ...base, roomType: undefined });
-    expect(r.success).toBe(false);
+  it('ev boyama hizmeti artık teklif formunda seçilemez', () => {
+    expect(quoteSchema.safeParse({ ...base, serviceType: 'ev-boyama', roomType: '2+1' }).success).toBe(false);
+    expect(quoteSchema.safeParse({ ...base, serviceType: 'boya-badana', roomType: '2+1' }).success).toBe(false);
   });
   it('tadilat hizmetinde daire tipi zorunlu değildir', () => {
     expect(quoteSchema.safeParse({ ...base, serviceType: 'banyo-tadilati', roomType: undefined }).success).toBe(true);
