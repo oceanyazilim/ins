@@ -103,14 +103,14 @@ export async function FaqSection({
 /* ---------------- Süreç ---------------- */
 
 const PROCESS = [
-  { title: 'İhtiyacınızı Paylaşın', text: 'Daire tipinizi, konumunuzu ve beklentinizi teklif formundan ya da telefonla iletin.' },
-  { title: 'Kapsamı Değerlendirelim', text: 'Dairenin durumu, yüzey ihtiyaçları ve istekleriniz birlikte gözden geçirilir.' },
+  { title: 'İhtiyacınızı Paylaşın', text: 'Arsanızın veya yapınızın konumunu ve beklentinizi teklif formundan ya da telefonla iletin.' },
+  { title: 'Keşif ve Değerlendirme', text: 'Teknik ekibimiz yerinde inceleme yapar; imar durumu ve teknik ihtiyaçlar birlikte gözden geçirilir.' },
   { title: 'Teklif ve Planlama', text: 'Kapsamı açıkça gösteren teklif hazırlanır; uygun tarih birlikte belirlenir.' },
   { title: 'Uygulama ve Teslim', text: 'İş planlandığı sırayla yürütülür ve tamamlandığında sizinle birlikte kontrol edilir.' },
 ];
 
 /** Masaüstünde yatay zaman çizgisi, mobilde dikey ilerleme. */
-export function ProcessSection({ tone = 'soft' as 'soft' | 'paper', steps = PROCESS, title = 'Dört Adımda Ev Boyama Süreci' }) {
+export function ProcessSection({ tone = 'soft' as 'soft' | 'paper', steps = PROCESS, title = 'Dört Adımda Çalışma Sürecimiz' }) {
   return (
     <Section tone={tone} labelledBy="surec-baslik">
       <Container>
@@ -199,10 +199,10 @@ export async function AreasSection({
 /* ---------------- Kapanış çağrısı ---------------- */
 
 export async function CtaSection({
-  title = 'Evinizin Yeni Görünümü İçin İlk Adımı Atın.',
-  text = 'Daire tipinizi ve konumunuzu paylaşın; kapsamı birlikte netleştirip size özel teklifinizi hazırlayalım.',
+  title = 'Projeniz İçin İlk Adımı Birlikte Atalım.',
+  text = 'Arsanızın veya yapınızın konumunu paylaşın; kapsamı birlikte netleştirip size özel teklifinizi hazırlayalım.',
   quoteHref = '/teklif-al',
-  whatsappMessage = 'Merhaba Ocean İnşaat, ev boyama hizmetiniz hakkında bilgi almak istiyorum.',
+  whatsappMessage = 'Merhaba Ocean İnşaat, inşaat projem hakkında bilgi almak istiyorum.',
 }: {
   title?: string;
   text?: string;

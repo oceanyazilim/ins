@@ -44,7 +44,7 @@ export function Footer({
             <Logo variant="white" className="h-10" />
           </Link>
           <p className="mt-6 max-w-xs text-[0.9375rem] leading-relaxed text-white/75">
-            {address.district} merkezli ev boyama, boya badana, tadilat ve inşaat hizmetleri.
+            {address.district} merkezli müteahhitlik firması: kat karşılığı, anahtar teslim inşaat, kentsel dönüşüm, tadilat ve boya.
           </p>
           {socials.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
@@ -60,7 +60,7 @@ export function Footer({
         </div>
 
         <Column title="Hizmetler" links={services} />
-        <Column title="Hizmet Bölgeleri" links={[...areas, { label: 'Tüm hizmet bölgeleri', href: '/hizmet-bolgeleri' }]} />
+        <Column title="Faaliyet Bölgeleri" links={areas} />
         <Column
           title="Kurumsal"
           links={[
@@ -85,7 +85,7 @@ export function Footer({
             {contact.whatsapp && (
               <li>
                 <a
-                  href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, ev boyama hizmetiniz hakkında bilgi almak istiyorum.')}
+                  href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, hizmetleriniz hakkında bilgi almak istiyorum.')}
                   rel="noopener noreferrer"
                   target="_blank"
                   data-event="click_whatsapp"

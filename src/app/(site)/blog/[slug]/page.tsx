@@ -18,18 +18,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 /** Yazı sonunda gösterilen ticari sayfa bağlantılarının görünen adları. */
 const COMMERCIAL_LABELS: Record<string, string> = {
-  '/ev-boyama': 'Ev Boyama Hizmeti',
-  '/boya-fiyatlari': 'Boya Fiyatları',
+  '/kat-karsiligi': 'Kat Karşılığı İnşaat',
+  '/hizmetler/anahtar-teslim-insaat': 'Anahtar Teslim İnşaat',
+  '/hizmetler/kentsel-donusum': 'Kentsel Dönüşüm',
   '/teklif-al': 'Teklif Al',
-  '/ev-boyama/1-1-daire-boyama': '1+1 Daire Boyama',
-  '/ev-boyama/2-1-daire-boyama': '2+1 Daire Boyama',
-  '/ev-boyama/3-1-daire-boyama': '3+1 Daire Boyama',
-  '/sancaktepe-ev-boyama': 'Sancaktepe Ev Boyama',
-  '/hizmet-bolgeleri': 'Hizmet Bölgeleri',
-  '/hizmetler/ic-cephe-boyama': 'İç Cephe Boyama',
-  '/hizmetler/boya-badana': 'Boya Badana',
-  '/hizmetler/dekoratif-boya': 'Dekoratif Boya',
-  '/hizmetler/duvar-onarimi': 'Duvar Onarımı',
   '/hizmetler/alci-siva': 'Alçı ve Sıva',
   '/hizmetler/ev-tadilati': 'Komple Ev Tadilatı',
   '/hizmetler/mutfak-tadilati': 'Mutfak Tadilatı',
@@ -79,7 +71,7 @@ export default async function BlogPostPage({ params }: Props) {
   const published = post.publishedAt ?? post.createdAt;
   // Yayın tarihinden belirgin biçimde sonra güncellendiyse güncelleme tarihi gösterilir.
   const showUpdated = post.updatedAt.getTime() - published.getTime() > 2 * 86_400_000;
-  const commercial = (post.related.length ? post.related : ['/ev-boyama', '/boya-fiyatlari']).filter((p) => COMMERCIAL_LABELS[p]);
+  const commercial = (post.related.length ? post.related : ['/kat-karsiligi', '/hizmetler/anahtar-teslim-insaat']).filter((p) => COMMERCIAL_LABELS[p]);
   const h2s = toc.filter((t) => t.level === 2);
 
   return (

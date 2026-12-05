@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ocean İnşaat',
     short_name: 'Ocean İnşaat',
-    description: 'Sancaktepe merkezli ev boyama, boya badana, tadilat ve inşaat hizmetleri.',
+    description: 'Sancaktepe merkezli müteahhitlik: kat karşılığı, anahtar teslim inşaat, kentsel dönüşüm ve tadilat.',
     start_url: '/',
     display: 'browser',
     lang: 'tr',

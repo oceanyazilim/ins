@@ -18,8 +18,8 @@ const crumbs = [
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata({
     path: PATH,
-    title: 'Ev Boyama ve Tadilat Teklifi Al',
-    description: 'Ocean İnşaat’tan ev boyama, boya badana ve tadilat için teklif isteyin. Daire tipinizi ve konumunuzu paylaşın, talebiniz birkaç adımda bize ulaşsın.',
+    title: 'İnşaat ve Kat Karşılığı Teklifi Al',
+    description: 'Kat karşılığı, anahtar teslim inşaat, kentsel dönüşüm ve tadilat projeleriniz için Ocean İnşaat’tan teklif isteyin. Arsanızın veya yapınızın konumunu paylaşın, talebiniz birkaç adımda bize ulaşsın.',
   });
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -29,7 +29,7 @@ export default async function TeklifAlPage({ searchParams }: Props) {
   const sp = await searchParams;
   const [packages, areas, settings] = await Promise.all([getPackages(), getActiveAreas(), getSettings()]);
 
-  // ?paket=2-1-daire-boyama, ?hizmet=ev-boyama ve ?ilce=sancaktepe ile ön seçim
+  // ?hizmet=kat-karsiligi ve ?ilce=sancaktepe ile ön seçim
   const pkg = packages.find((p) => p.slug === one(sp.paket));
   const service = SERVICE_TYPES.find((s) => s.value === one(sp.hizmet))?.value;
   const area = areas.find((a) => a.slug === one(sp.ilce));
@@ -42,7 +42,7 @@ export default async function TeklifAlPage({ searchParams }: Props) {
           <div>
             <Breadcrumbs items={crumbs} />
             <h1 className="mt-8 text-h1 font-extrabold">Teklif Al</h1>
-            <p className="mt-5 text-lead text-muted">Birkaç kısa adımda ihtiyacınızı paylaşın. Talebiniz kaydedilir, size bir talep numarası verilir ve ekibimiz sizinle iletişime geçer.</p>
+            <p className="mt-5 text-lead text-muted">Arsanız veya projeniz hakkında birkaç kısa bilgi paylaşın. Talebiniz kaydedilir, size bir talep numarası verilir ve ekibimiz sizinle iletişime geçer.</p>
 
             <ul className="mt-8 space-y-4 text-[0.9375rem]">
               <li className="flex gap-3">
@@ -66,7 +66,7 @@ export default async function TeklifAlPage({ searchParams }: Props) {
                   <a
                     href={whatsappUrl(
                       contact.whatsapp,
-                      pkg ? `Merhaba, ${pkg.roomType} ev boyama paketi için teklif almak istiyorum.` : 'Merhaba Ocean İnşaat, ev boyama hizmetiniz hakkında bilgi almak istiyorum.',
+                      'Merhaba Ocean İnşaat, inşaat projem hakkında bilgi almak istiyorum.',
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

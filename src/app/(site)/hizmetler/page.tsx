@@ -6,10 +6,9 @@ import { CtaSection, PageHero } from '@/components/sections/blocks';
 import { ServiceCard } from '@/components/sections/cards';
 import { ButtonLink } from '@/components/ui/button';
 import { Container, Section } from '@/components/ui/primitives';
-import { formatPrice } from '@/lib/format';
 import { JsonLdScript, pageMetadata, SITE_URL } from '@/seo';
 import { breadcrumbSchema } from '@/seo/schema';
-import { getPackages, getServiceCategories } from '@/server/data';
+import { getServiceCategories } from '@/server/data';
 
 const PATH = '/hizmetler';
 const crumbs = [
@@ -20,22 +19,24 @@ const crumbs = [
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata({
     path: PATH,
-    title: 'Hizmetlerimiz: Boya, Tadilat ve İnşaat',
-    description: 'Ocean İnşaat hizmetleri: ev boyama, boya badana, alçı sıva, mutfak ve banyo tadilatı, tesisat, dış cephe, yalıtım ve anahtar teslim inşaat.',
+    title: 'Hizmetlerimiz: Müteahhitlik, İnşaat ve Tadilat',
+    description: 'Ocean İnşaat hizmetleri: kat karşılığı ve anahtar teslim inşaat, kentsel dönüşüm, konut ve villa, ticari yapılar, bina güçlendirme, projelendirme, tadilat, dış cephe ve yalıtım.',
   });
 
 export default async function HizmetlerPage() {
-  const [categories, packages] = await Promise.all([getServiceCategories(), getPackages()]);
-  const visible = categories.filter((c) => c.services.length > 0);
-  const minPrice = packages.length ? Math.min(...packages.map((p) => p.price)) : null;
+  const categories = await getServiceCategories();
+  // Müteahhitlik kategorileri önce gelir.
+  const FIRST = ['kurumsal-insaat', 'yapi-muhendislik'];
+  const rank = (slug: string) => (FIRST.includes(slug) ? FIRST.indexOf(slug) : FIRST.length);
+  const visible = categories.filter((c) => c.services.length > 0).sort((a, b) => rank(a.slug) - rank(b.slug));
 
   return (
     <>
       <PageHero
         crumbs={crumbs}
         eyebrow="Hizmetlerimiz"
-        title="Boyadan anahtar teslime kadar"
-        lead="Evinizin duvarlarından bir yapının tamamına uzanan hizmetlerimizi kategorilere göre inceleyin."
+        title="Arsadan anahtara, tek sorumlu yüklenici"
+        lead="Kat karşılığı ve anahtar teslim inşaattan kentsel dönüşüme, mevcut yapıların yenilenmesine kadar tüm hizmetlerimizi kategorilere göre inceleyin."
         actions={
           <ButtonLink href="/teklif-al" size="lg">
             Teklif Al <ArrowRight aria-hidden className="size-4" />
@@ -61,16 +62,16 @@ export default async function HizmetlerPage() {
       {/* Ana hizmet vurgusu */}
       <Section className="pb-0">
         <Container>
-          <Link href="/ev-boyama" data-reveal className="group grid items-center gap-6 rounded-(--radius-xl) bg-navy-900 p-8 text-white md:grid-cols-[1fr_auto] md:p-12">
+          <Link href="/kat-karsiligi" data-reveal className="group grid items-center gap-6 rounded-(--radius-xl) bg-navy-900 p-8 text-white md:grid-cols-[1fr_auto] md:p-12">
             <div>
-              <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-[#8cc4f0]">Ana hizmetimiz</p>
-              <h2 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-white md:text-5xl">Ev Boyama</h2>
+              <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-[#8cc4f0]">Öne çıkan hizmet</p>
+              <h2 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-white md:text-5xl">Kat Karşılığı İnşaat</h2>
               <p className="mt-3 max-w-xl text-white/80">
-                1+1, 2+1 ve 3+1 daireler için ilan edilmiş paket fiyatları{minPrice ? ` (${formatPrice(minPrice)}’den başlayan)` : ''} ve planlı uygulama.
+                Arsa sahibinden nakit talep etmeden; noter onaylı sözleşme, şeffaf pay dağılımı ve tapulu daire teslimiyle arsanızı değerli bir yatırıma dönüştürüyoruz.
               </p>
             </div>
             <span className="link-arrow inline-flex items-center gap-2 font-display font-semibold">
-              Hizmeti ve fiyatları incele <ArrowRight aria-hidden className="size-4" />
+              Süreci incele <ArrowRight aria-hidden className="size-4" />
             </span>
           </Link>
         </Container>

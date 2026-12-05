@@ -31,7 +31,7 @@ export const seedFaqs: Record<string, { q: string; a: string }[]> = {
   ],
   'teklif-al': [
     { q: 'Talebimi gönderdikten sonra ne olur?', a: 'Talebiniz kaydedilir ve size bir talep numarası verilir. Ekibimiz belirttiğiniz iletişim tercihine göre sizinle iletişime geçerek kapsamı netleştirir.' },
-    { q: 'Fotoğraf eklemek zorunlu mu?', a: 'Hayır, isteğe bağlıdır. Ancak duvarların durumunu gösteren birkaç fotoğraf, değerlendirmenin daha hızlı ve isabetli yapılmasını sağlar.' },
+    { q: 'Fotoğraf eklemek zorunlu mu?', a: 'Hayır, isteğe bağlıdır. Ancak arsanın veya yapının durumunu gösteren birkaç fotoğraf, değerlendirmenin daha hızlı ve isabetli yapılmasını sağlar.' },
     { q: 'Bilgilerim nasıl kullanılıyor?', a: 'Bilgileriniz yalnızca teklif talebinizi değerlendirmek ve sizinle iletişime geçmek için kullanılır. Ayrıntılar KVKK Aydınlatma Metni’nde yer alır.' },
   ],
 };

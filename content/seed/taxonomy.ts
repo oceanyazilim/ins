@@ -1,9 +1,9 @@
 export const serviceCategories = [
-  { slug: 'boya-yuzey', name: 'Boya ve Yüzey İşlemleri', description: 'İç cephe boya, boya badana, dekoratif boya, alçı, sıva ve yüzey onarımı.' },
+  { slug: 'boya-yuzey', name: 'Alçı ve Sıva İşleri', description: 'Kaba sıva, saten alçı, alçıpan bölme ve dekoratif alçı uygulamaları.' },
   { slug: 'ic-mekan', name: 'İç Mekân Tadilatı', description: 'Komple ev tadilatı, mutfak ve banyo yenileme, alçıpan, asma tavan ve dekorasyon.' },
   { slug: 'tesisat', name: 'Tesisat ve Teknik Hizmetler', description: 'Elektrik, sıhhi ve mekanik tesisat uygulamaları.' },
   { slug: 'zemin', name: 'Zemin ve Kaplama', description: 'Parke, seramik ve fayans uygulamaları.' },
-  { slug: 'dis-cephe', name: 'Dış Cephe ve Yalıtım', description: 'Dış cephe boya, cephe yenileme, mantolama, yalıtım ve çatı işleri.' },
+  { slug: 'dis-cephe', name: 'Dış Cephe ve Yalıtım', description: 'Cephe kaplama ve yenileme, mantolama, ısı ve su yalıtımı ile çatı işleri.' },
   { slug: 'kurumsal-insaat', name: 'Kurumsal İnşaat', description: 'Anahtar teslim inşaat, kat karşılığı, konut ve ticari yapı projeleri.' },
   { slug: 'yapi-muhendislik', name: 'Yapı ve Mühendislik', description: 'Güçlendirme, betonarme, çelik, altyapı ve projelendirme hizmetleri.' },
 ] as const;

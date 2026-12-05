@@ -6,10 +6,9 @@ import { ButtonLink } from '@/components/ui/button';
 import { Container, Section } from '@/components/ui/primitives';
 import { ContactForm } from '@/features/quote/contact-form';
 import { formatPhone, whatsappUrl } from '@/lib/format';
-import { joinTr } from '@/lib/tokens';
 import { JsonLdScript, pageMetadata, SITE_URL } from '@/seo';
 import { breadcrumbSchema } from '@/seo/schema';
-import { getActiveAreas, getSettings } from '@/server/data';
+import { getSettings } from '@/server/data';
 
 const PATH = '/iletisim';
 const crumbs = [
@@ -18,17 +17,17 @@ const crumbs = [
 ];
 
 export const generateMetadata = (): Promise<Metadata> =>
-  pageMetadata({ path: PATH, title: 'İletişim', description: 'Ocean İnşaat ile iletişime geçin: telefon, WhatsApp, e-posta ve iletişim formu. Sancaktepe merkezli ev boyama, tadilat ve inşaat hizmetleri.' });
+  pageMetadata({ path: PATH, title: 'İletişim', description: 'Ocean İnşaat ile iletişime geçin: telefon, WhatsApp, e-posta ve iletişim formu. Sancaktepe merkezli müteahhitlik: kat karşılığı, anahtar teslim inşaat ve kentsel dönüşüm.' });
 
 export default async function IletisimPage() {
-  const [{ contact, address, hours }, areas] = await Promise.all([getSettings(), getActiveAreas()]);
+  const { contact, address, hours } = await getSettings();
   return (
     <>
       <PageHero
         crumbs={crumbs}
         eyebrow="İletişim"
         title="Projenizi konuşalım"
-        lead="Sorunuzu iletin ya da doğrudan arayın. Ev boyama ve tadilat talepleriniz için teklif formunu kullanmanız süreci hızlandırır."
+        lead="Sorunuzu iletin ya da doğrudan arayın. İnşaat, kat karşılığı ve tadilat talepleriniz için teklif formunu kullanmanız süreci hızlandırır."
         actions={
           <ButtonLink href="/teklif-al" size="lg">
             Teklif formuna git <ArrowRight aria-hidden className="size-4" />
@@ -55,7 +54,7 @@ export default async function IletisimPage() {
                   <div>
                     <p className="text-sm text-muted">WhatsApp</p>
                     <a
-                      href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, ev boyama hizmetiniz hakkında bilgi almak istiyorum.')}
+                      href={whatsappUrl(contact.whatsapp, 'Merhaba Ocean İnşaat, inşaat projem hakkında bilgi almak istiyorum.')}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-event="click_whatsapp"
@@ -87,9 +86,9 @@ export default async function IletisimPage() {
                     {address.district} / {address.city}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    Ev boyama hizmet bölgeleri: {joinTr(areas.map((a) => a.name))}.{' '}
-                    <Link href="/hizmet-bolgeleri" className="text-link">
-                      Ayrıntılar
+                    İstanbul ve Kocaeli’de inşaat projeleri.{' '}
+                    <Link href="/konum/istanbul-insaat-firmasi" className="text-link">
+                      Faaliyet bölgeleri
                     </Link>
                   </p>
                 </div>

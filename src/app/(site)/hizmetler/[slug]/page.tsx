@@ -18,8 +18,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 /** Teklif formundaki hizmet seçenekleriyle eşleşen sayfalar. */
 const QUOTE_SERVICE: Record<string, string> = {
-  'ic-cephe-boyama': 'ev-boyama',
-  'boya-badana': 'boya-badana',
+  'kat-karsiligi-insaat': 'kat-karsiligi',
+  'anahtar-teslim-insaat': 'anahtar-teslim',
+  'kentsel-donusum': 'kentsel-donusum',
+  'konut-insaati': 'villa-konut',
+  'villa-insaati': 'villa-konut',
+  'ticari-yapi-insaati': 'ticari-yapi',
+  'fabrika-insaati': 'ticari-yapi',
+  'bina-guclendirme': 'bina-guclendirme',
   'ev-tadilati': 'komple-tadilat',
   'ic-mekan-tadilati': 'komple-tadilat',
   'mutfak-tadilati': 'mutfak-tadilati',

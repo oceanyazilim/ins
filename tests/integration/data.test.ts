@@ -4,7 +4,8 @@ import { db } from '@/db';
 import * as s from '@/db/schema';
 import { EXCLUDED_AREA_SLUGS } from '@/config/site';
 import { validateRedirect } from '@/lib/redirect-rules';
-import { findRedirect, getActiveAreas, getAreaBySlug, getPackages, getPost, getPosts, getService, getSettings } from '@/server/data';
+import { RETIRED_POST_CATEGORIES, RETIRED_SERVICE_SLUGS } from '@/config/retired';
+import { findRedirect, getActiveAreas, getAllActivePackages, getAreaBySlug, getPackages, getPost, getPosts, getService, getSettings } from '@/server/data';
 import { rateLimit } from '@/server/rate-limit';
 import { readStored, storeImage, UploadError } from '@/server/storage';
 import sharp from 'sharp';
@@ -15,8 +16,11 @@ afterAll(async () => {
 });
 
 describe('fiyat paketleri', () => {
-  it('seed sonrası üç aktif paket doğru fiyatlarla gelir', async () => {
-    const p = await getPackages();
+  it('ev boyama yayından kalktığı için sitede paket gösterilmez', async () => {
+    expect(await getPackages()).toEqual([]);
+  });
+  it('seed sonrası üç aktif paket doğru fiyatlarla veritabanında durur', async () => {
+    const p = await getAllActivePackages();
     expect(p.map((x) => [x.roomType, x.price, x.currency])).toEqual([['1+1', 25000, 'TRY'], ['2+1', 30000, 'TRY'], ['3+1', 35000, 'TRY']]);
   });
   it('her paket için ilk fiyat geçmişi kaydı vardır', async () => {
@@ -50,9 +54,9 @@ describe('hizmet bölgeleri', () => {
     expect(areas.map((a) => a.name)).toEqual(['Sancaktepe', 'Çekmeköy', 'Ümraniye', 'Kadıköy', 'Üsküdar']);
     expect(areas[0]!.isHub).toBe(true);
   });
-  it('pasif ilçenin lokasyon sayfası yoktur', async () => {
+  it('ilçe bazlı ev boyama sayfaları yayından kaldırılmıştır', async () => {
     expect(await getAreaBySlug('pendik')).toBeNull();
-    expect(await getAreaBySlug('sancaktepe')).not.toBeNull();
+    expect(await getAreaBySlug('sancaktepe')).toBeNull();
   });
   it('hariç tutulan bölge veritabanında yoktur', async () => {
     const rows = await db.select({ slug: s.serviceAreas.slug }).from(s.serviceAreas);
@@ -61,16 +65,17 @@ describe('hizmet bölgeleri', () => {
     expect(hoods.some((h) => /sultanbeyli/i.test(h.name))).toBe(false);
   });
   it('Sancaktepe mahalleleri tanımlıdır', async () => {
-    const a = await getAreaBySlug('sancaktepe');
+    const a = (await getActiveAreas()).find((x) => x.slug === 'sancaktepe');
     expect(a!.neighborhoods.map((n) => n.name)).toEqual(['Sarıgazi', 'Samandıra', 'Yenidoğan']);
   });
 });
 
 describe('içerik yayını', () => {
   it('mevcut sitedeki hizmet adresleri korunur, birleştirilen sayfa taşınmaz', async () => {
-    for (const slug of ['anahtar-teslim-insaat', 'mantolama', 'ev-tadilati', 'alci-siva', 'ic-cephe-boyama', 'boya-badana']) {
+    for (const slug of ['anahtar-teslim-insaat', 'kat-karsiligi-insaat', 'kentsel-donusum', 'mantolama', 'ev-tadilati', 'alci-siva']) {
       expect(await getService(slug), slug).not.toBeNull();
     }
+    for (const slug of RETIRED_SERVICE_SLUGS) expect(await getService(slug), slug).toBeNull();
     expect(await getService('ic-dis-cephe-boya')).toBeNull();
   });
   it('taslak hizmet yayınlanmaz', async () => {
@@ -81,7 +86,15 @@ describe('içerik yayını', () => {
   });
   it('incelemedeki blog yazıları yayında görünmez', async () => {
     const { items, total } = await getPosts({ limit: 200 });
-    expect(total).toBe(14);
+    const published = await db
+      .select({ cat: s.blogCategories.slug })
+      .from(s.blogPosts)
+      .innerJoin(s.blogCategories, eq(s.blogCategories.id, s.blogPosts.categoryId))
+      .where(eq(s.blogPosts.status, 'published'));
+    expect(published.length).toBe(14);
+    // Boya kategorilerindeki yazılar sitede listelenmez.
+    expect(total).toBe(published.filter((p) => !RETIRED_POST_CATEGORIES.includes(p.cat)).length);
+    expect(total).toBeGreaterThan(0);
     const review = await db.select({ slug: s.blogPosts.slug }).from(s.blogPosts).where(eq(s.blogPosts.status, 'review'));
     expect(review.length).toBe(14);
     for (const r of review) expect(items.map((i) => i.slug)).not.toContain(r.slug);
@@ -97,7 +110,7 @@ describe('içerik yayını', () => {
   });
   it('iletişim bilgileri güncel değerlerle gelir', async () => {
     const st = await getSettings();
-    expect(st.contact.phone).toBe('+905330392221');
+    expect(st.contact.phone).toBe('+905327660683');
     expect(st.contact.emails).toEqual(['destek@oceaninsaat.com.tr', 'info@oceaninsaat.com.tr']);
   });
 });

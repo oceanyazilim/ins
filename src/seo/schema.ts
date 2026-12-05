@@ -26,7 +26,7 @@ export function businessSchema(base: string, s: SiteSettings, areaNames: string[
 
   return {
     '@context': 'https://schema.org',
-    '@type': ['GeneralContractor', 'HousePainter'],
+    '@type': 'GeneralContractor',
     '@id': businessId(base),
     name: s.company.name,
     legalName: s.company.legalName,

@@ -1,6 +1,10 @@
 export const SERVICE_TYPES = [
-  { value: 'ev-boyama', label: 'Ev Boyama' },
-  { value: 'boya-badana', label: 'Boya Badana' },
+  { value: 'kat-karsiligi', label: 'Kat Karşılığı İnşaat' },
+  { value: 'anahtar-teslim', label: 'Anahtar Teslim İnşaat' },
+  { value: 'kentsel-donusum', label: 'Kentsel Dönüşüm' },
+  { value: 'villa-konut', label: 'Villa / Konut İnşaatı' },
+  { value: 'ticari-yapi', label: 'Ticari / Endüstriyel Yapı' },
+  { value: 'bina-guclendirme', label: 'Bina Güçlendirme' },
   { value: 'komple-tadilat', label: 'Komple Tadilat' },
   { value: 'mutfak-tadilati', label: 'Mutfak Tadilatı' },
   { value: 'banyo-tadilati', label: 'Banyo Tadilatı' },
@@ -22,6 +26,8 @@ export const SCOPE_OPTIONS = [
 ] as const;
 
 export const PROPERTY_STATES = [
+  { value: 'arsa', label: 'Boş arsa' },
+  { value: 'eski-yapi', label: 'Eski / riskli yapı' },
   { value: 'bos', label: 'Boş' },
   { value: 'esyali', label: 'Eşyalı' },
   { value: 'yeni-yapi', label: 'Yeni yapı' },

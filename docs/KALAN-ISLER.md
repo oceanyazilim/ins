@@ -6,7 +6,7 @@ Bu belge, yapılmayan ya da işletme onayı bekleyen her şeyi açıkça listele
 
 | Konu | Şu anki durum | Nereden değiştirilir |
 |---|---|---|
-| **WhatsApp numarası** | Yeni telefon (+90 533 039 22 21) WhatsApp numarası olarak **varsayıldı**. Mevcut sitede WhatsApp eski numaraya bağlıydı. Farklıysa düzeltin; yoksa boş bırakın | Panel → Ayarlar |
+| **Telefon / WhatsApp** | +90 532 766 06 83 hem telefon hem WhatsApp numarası olarak ayarlandı (varsayılanlar + `drizzle/0001_contact_and_positioning.sql` migration'ı canlı veritabanındaki eski numarayı günceller). Farklıysa panelden (Ayarlar) düzeltin. |
 | Sosyal medya bağlantıları | Mevcut siteden aynen alındı (instagram.com/oceaninsaat vb.). Hesapların gerçekten işletmeye ait olduğu **doğrulanmadı** | Panel → Ayarlar |
 | Çalışma saatleri | Mevcut siteden alındı (Hafta içi 09:00–18:30, Cumartesi 10:00–15:00) | Panel → Ayarlar |
 | Kuruluş yılı (2014) ve kurumsal zaman çizelgesi | Mevcut siteden alındı | Ayarlar · `content/corporate.ts` |
@@ -95,3 +95,9 @@ Bu belge, yapılmayan ya da işletme onayı bekleyen her şeyi açıkça listele
 3. Paket kapsamının netleştirilip panelde işaretlenmesi
 4. İlk gerçek boya işlerinin fotoğraflarıyla proje ve öncesi/sonrası eklenmesi
 5. İncelemedeki yazıların okunup yayınlanması
+
+## Müteahhitlik odağına geçiş (2026-12)
+
+- Ev boyama hizmeti sitede yayından kaldırıldı. Liste: `src/config/retired.ts` (hizmetler, blog kategorileri, ilçe sayfaları, paketler).
+- Eski boya adresleri `src/config/redirects.ts` içinde kalıcı (308) olarak ilgili inşaat/tadilat sayfalarına yönlendirilir; Search Console'da yeniden tarama isteyin.
+- Veritabanındaki boya kayıtları silinmedi; yönetim panelinde durur. Geri açmak için `retired.ts` listelerini boşaltıp yönlendirmeleri kaldırmak yeterlidir.

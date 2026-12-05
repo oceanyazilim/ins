@@ -47,7 +47,7 @@ describe('yapılandırılmış veri', () => {
   it('işletme şeması gerçek ayarlardan üretilir, puan/yorum içermez', () => {
     const s = businessSchema(BASE, defaultSettings, ['Sancaktepe', 'Çekmeköy']);
     const json = JSON.stringify(s);
-    expect(s.telephone).toBe('+90 533 039 22 21');
+    expect(s.telephone).toBe('+90 532 766 06 83');
     expect(s.email).toBe('destek@oceaninsaat.com.tr');
     expect(json).not.toMatch(/aggregateRating|"review"|ratingValue/);
     expect(json).not.toContain('streetAddress');

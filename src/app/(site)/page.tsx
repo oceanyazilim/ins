@@ -1,180 +1,190 @@
-import { ArrowRight, CalendarCheck, Layers, MapPin, MessagesSquare, Phone, ReceiptText, Ruler } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  Check,
+  ClipboardList,
+  Factory,
+  FileCheck,
+  HardHat,
+  House,
+  KeyRound,
+  Landmark,
+  MapPin,
+  Phone,
+  Ruler,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { BeforeAfter } from '@/components/interactive/before-after';
-import { Magnetic } from '@/components/interactive/magnetic';
-import { PricingSelector } from '@/components/interactive/pricing-selector';
-import { AreasSection, CtaSection, FaqSection, ProcessSection } from '@/components/sections/blocks';
-import { BlogCard, MobilePriceStrip, PriceCards, ProjectCard } from '@/components/sections/cards';
+import legacy from '@content/legacy/legacy.json';
+import { about, katKarsiligi } from '@content/corporate';
+import { CtaSection, FaqSection, ProcessSection } from '@/components/sections/blocks';
+import { BlogCard, ProjectCard } from '@/components/sections/cards';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/button';
 import { Container, Section, SectionHeader } from '@/components/ui/primitives';
-import { formatPrice } from '@/lib/format';
+import { formatPhone } from '@/lib/format';
 import { pageMetadata } from '@/seo';
-import { areaPath, getActiveAreas, getComparisons, getPackages, getPostsByCategories, getProjects, getServicesBySlugs, getSettings } from '@/server/data';
+import { getPostsByCategories, getProjects, getServicesBySlugs, getSettings } from '@/server/data';
 
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata({
     path: '/',
-    title: 'Ocean İnşaat | Sancaktepe Ev Boyama ve Tadilat',
+    title: 'Ocean İnşaat | Müteahhitlik, Kat Karşılığı ve Anahtar Teslim İnşaat',
     absoluteTitle: true,
     description:
-      'Sancaktepe, Çekmeköy ve Ümraniye’de Ocean İnşaat ev boyama, boya badana ve tadilat hizmetlerini keşfedin. Daire boyama fiyatlarını inceleyin, teklif talebi oluşturun.',
+      'Ocean İnşaat; Sancaktepe merkezli müteahhitlik firması. Kat karşılığı inşaat, anahtar teslim konut ve villa, kentsel dönüşüm ve ticari yapı projelerinde arsadan anahtara güvenilir çözüm ortağınız.',
   });
 
 const idx = (i: number) => ({ '--reveal-index': i }) as CSSProperties;
 
-const WHY = [
-  { icon: ReceiptText, title: 'Şeffaf Fiyatlandırma', text: 'Daire tipine göre paket fiyatlarını sitede açıkça yayınlıyoruz. Teklifinizde hangi kalemlerin dahil olduğu yazılı olarak belirtilir.' },
-  { icon: Ruler, title: 'İhtiyaca Uygun Çözümler', text: 'Her dairenin yüzeyi ve beklentisi farklıdır. Kapsam, dairenizin durumu değerlendirilerek size göre belirlenir.' },
-  { icon: CalendarCheck, title: 'Planlı Uygulama', text: 'İşin sırası, eşya düzeni ve takvim uygulama başlamadan önce sizinle birlikte kararlaştırılır.' },
-  { icon: MessagesSquare, title: 'Detaylı İletişim', text: 'Talebinizden teslimata kadar telefon, WhatsApp veya e-posta üzerinden aynı ekipten bilgi alırsınız.' },
-  { icon: Layers, title: 'Bütünleşik Tadilat Hizmetleri', text: 'Boyanın yanında alçı, tesisat, zemin ve tadilat işlerini de aynı çatı altında, doğru sırayla planlayabilirsiniz.' },
+/** Uzmanlık alanları: metinler veritabanındaki hizmet kaydından gelir; kayıt yoksa buradaki yedek metin kullanılır. */
+const EXPERTISE = [
+  { slug: 'anahtar-teslim-insaat', icon: KeyRound, label: 'Anahtar Teslim İnşaat', fallback: 'Projelendirmeden iskâna kadar tüm süreç tek sözleşme ve tek muhatapla yönetilir.' },
+  { slug: 'kentsel-donusum', icon: Landmark, label: 'Kentsel Dönüşüm', fallback: 'Riskli yapı tespiti, yıkım, projelendirme ve yeniden inşa süreçleri arsa sahipleri adına yürütülür.' },
+  { slug: 'konut-insaati', icon: Building2, label: 'Konut ve Apartman', fallback: 'Deprem yönetmeliğine uygun, enerji verimli ve uzun ömürlü konut projeleri.' },
+  { slug: 'villa-insaati', icon: House, label: 'Villa İnşaatı', fallback: 'Arazinize ve yaşam biçiminize göre tasarlanan özgün villa projeleri.' },
+  { slug: 'ticari-yapi-insaati', icon: Factory, label: 'Ticari ve Endüstriyel Yapılar', fallback: 'Ofis, mağaza, karma kullanım ve üretim tesislerinde projelendirme ve uygulama.' },
+  { slug: 'bina-guclendirme', icon: ShieldCheck, label: 'Bina Güçlendirme', fallback: 'Performans analizi ve deprem yönetmeliğine uygun statik güçlendirme uygulamaları.' },
 ];
 
-const SERVICE_SLUGS = ['boya-badana', 'ic-cephe-boyama', 'ev-tadilati', 'mutfak-tadilati', 'banyo-tadilati', 'alci-siva', 'elektrik-tesisati'];
-const SERVICE_LABELS: Record<string, string> = {
-  'ev-tadilati': 'Ev Tadilatı',
-  'mutfak-tadilati': 'Mutfak Yenileme',
-  'banyo-tadilati': 'Banyo Yenileme',
-  'alci-siva': 'Alçı & Sıva',
-  'elektrik-tesisati': 'Elektrik & Tesisat',
-};
+const GUARANTEES = [
+  { icon: FileCheck, title: 'Noter onaylı sözleşme', text: 'Pay oranı, teslim süresi ve teknik şartname sözleşmede yazılı olarak güvence altına alınır.' },
+  { icon: ShieldCheck, title: 'Deprem yönetmeliğine uygun yapı', text: 'Zemin etüdünden statik projeye kadar her karar güncel yönetmelik ve mühendislik hesaplarıyla verilir.' },
+  { icon: HardHat, title: 'Mühendis kontrolünde şantiye', text: 'Şantiye organizasyonu inşaat mühendislerince yürütülür; iş güvenliği her aşamada denetlenir.' },
+  { icon: ClipboardList, title: 'Şeffaf raporlama', text: 'Haftalık ilerleme raporu ve fotoğraflı takip ile inşaatın hangi aşamada olduğunu her zaman bilirsiniz.' },
+  { icon: Ruler, title: 'Kalite kontrol', text: 'Malzeme ve uygulama her fazda kontrol edilir; sonuçlar tutanak ve raporlarla belgelenir.' },
+  { icon: Wrench, title: 'Teslim sonrası destek', text: 'Anahtar tesliminden sonra da teknik ve idari süreçlerde yanınızda olmaya devam ederiz.' },
+];
+
+const CONSTRUCTION_STEPS = [
+  { title: 'Arsa ve İmar Analizi', text: 'İmar durumu, TAKS/KAKS ve çekme mesafeleri incelenir; arsanın potansiyeli ortaya konur.' },
+  { title: 'Fizibilite ve Sözleşme', text: 'Pay dağılımı ve maliyet-değer analizi hazırlanır; şartlar noter onaylı sözleşmeye bağlanır.' },
+  { title: 'Proje, Ruhsat ve Yapım', text: 'Mimari ve mühendislik projeleri üretilir, ruhsat alınır; kaba yapı ve ince işler programa göre ilerler.' },
+  { title: 'İskân ve Anahtar Teslim', text: 'İskân belgesi alınır, tapu devirleri tamamlanır ve daireler eksiksiz teslim edilir.' },
+];
+
+const HOME_FAQS = [
+  ...katKarsiligi.faqs,
+  {
+    q: 'Kat karşılığı inşaatta arsa sahibinden ödeme talep edilir mi?',
+    a: 'Hayır. Kat karşılığı modelde inşaatın maliyeti müteahhit tarafından karşılanır; arsa sahibinin payı, sözleşmede belirlenen oranlarda daire olarak teslim edilir.',
+  },
+  {
+    q: 'Anahtar teslim inşaat neleri kapsar?',
+    a: 'Projelendirme, ruhsat, kaba yapı, tesisat, ince işler, iskân ve teslim süreçlerinin tamamı tek sözleşme altında yürütülür. Kapsam ve malzeme standardı teknik şartnamede yazılı olarak belirlenir.',
+  },
+  {
+    q: 'Kentsel dönüşüm sürecinde nasıl destek veriyorsunuz?',
+    a: 'Riskli yapı tespiti başvurusundan kat malikleriyle uzlaşmaya, yıkım, projelendirme ve yeniden inşa aşamalarına kadar süreci arsa sahipleri adına koordine ediyoruz.',
+  },
+  {
+    q: 'Hangi bölgelerde inşaat projesi üstleniyorsunuz?',
+    a: 'Merkezimiz Sancaktepe’dedir. Başta İstanbul Anadolu Yakası olmak üzere İstanbul, Kocaeli ve Gebze’de konut, ticari ve endüstriyel projeler üstleniyoruz.',
+  },
+];
+
+const RENOVATION = [
+  { href: '/hizmetler/ev-tadilati', title: 'Komple Tadilat', text: 'Daire ve müstakil yapılarda tesisattan zemine kapsamlı yenileme.' },
+  { href: '/hizmetler/dis-cephe-yenileme', title: 'Dış Cephe Yenileme', text: 'Apartman cephelerinde kaplama, onarım ve yenileme uygulamaları.' },
+  { href: '/hizmetler/mantolama', title: 'Mantolama ve Yalıtım', text: 'Isı yalıtımıyla enerji tüketimini düşüren cephe sistemleri.' },
+  { href: '/hizmetler/restorasyon', title: 'Restorasyon', text: 'Tarihi ve eski yapılarda aslına uygun yenileme ve güçlendirme.' },
+];
 
 export default async function HomePage() {
-  const [settings, packages, areas, services, projects, comparisons, posts] = await Promise.all([
+  const [settings, services, projects, posts] = await Promise.all([
     getSettings(),
-    getPackages(),
-    getActiveAreas(),
-    getServicesBySlugs(SERVICE_SLUGS),
+    getServicesBySlugs(EXPERTISE.map((e) => e.slug)),
     getProjects(),
-    getComparisons(),
-    getPostsByCategories(['ev-boyama', 'boya-fiyatlari', 'boya-badana', 'ic-cephe', 'renk-rehberi'], 3),
+    getPostsByCategories(['insaat-ve-yapi', 'ev-tadilati'], 3),
   ]);
   const phone = settings.contact.phone;
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
-  const heroAreas = areas.slice(0, 3);
+  const overview = (slug: string) => services.find((s) => s.slug === slug)?.overview;
+  const withImages = projects.filter((p) => p.images.length > 0);
+  const featured = [...withImages.filter((p) => p.featured), ...withImages.filter((p) => !p.featured)].slice(0, 4);
+  const sectors = [...new Set(projects.flatMap((p) => p.category.split('·').map((c) => c.trim())).filter(Boolean))];
+  const foundingYear = settings.company.foundingYear;
+
+  const stats = [
+    foundingYear ? { value: String(foundingYear), label: 'Kuruluş yılı' } : null,
+    projects.length > 0 ? { value: String(projects.length), label: 'Referans proje' } : null,
+    sectors.length > 0 ? { value: String(sectors.length), label: 'Farklı sektörde deneyim' } : null,
+    { value: 'Sancaktepe', label: 'Merkez ofis · İstanbul' },
+  ].filter((s): s is { value: string; label: string } => Boolean(s));
 
   return (
     <>
-      {/* 03 — Hero. Mobil sıra: başlık → görsel → fiyatlar → düğmeler (ilk ekrana sığar); masaüstünde iki sütun.
-          Metin ilk HTML'dedir; LCP görseli öncelikli yüklenir ve animasyonla geciktirilmez. */}
-      <section aria-labelledby="hero-baslik" className="relative bg-soft lg:flex lg:h-[clamp(30rem,calc(100dvh-7.5rem),58rem)] lg:flex-col">
-        <Container className="flex flex-col gap-3 pb-8 pt-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-6 lg:pt-8">
-          <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-            <p className="eyebrow text-[0.6875rem] animate-(--animate-hero-in) lg:text-[0.8125rem]">Sancaktepe ve Çevresinde Profesyonel Ev Boyama</p>
+      {/* Hero: solda müteahhitlik mesajı, sağda tamamlanmış proje fotoğrafı (mobilde arka plan).
+          Tek görsel öğesi kullanılır; metin ilk HTML'dedir, LCP görseli önceliklidir. */}
+      <section aria-labelledby="hero-baslik" className="on-dark relative isolate overflow-hidden bg-navy-950 text-white">
+        <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[radial-gradient(70%_60%_at_85%_20%,rgb(37_133_213/0.18),transparent_70%)] lg:block" />
+        <Container className="grid min-h-[clamp(34rem,calc(100dvh-7.5rem),52rem)] content-center gap-x-16 pb-10 pt-16 lg:grid-cols-[1.2fr_0.8fr] lg:pb-14 lg:pt-16">
+          <div className="lg:self-center">
+            <p className="eyebrow animate-(--animate-hero-in)">Müteahhitlik · Kat Karşılığı · Anahtar Teslim</p>
             <h1
               id="hero-baslik"
-              className="mt-2 text-[clamp(1.625rem,7.4vw,2.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em] animate-(--animate-hero-in) [animation-delay:60ms] lg:mt-4 lg:max-w-[16ch] lg:text-[clamp(2.25rem,min(4.4vw,7.2dvh),4.75rem)] lg:leading-[1.04]"
+              className="mt-5 max-w-[16ch] text-display font-extrabold text-white animate-(--animate-hero-in) [animation-delay:60ms]"
             >
-              Yaşam Alanlarınıza Yeni Bir Görünüm.
+              Arsanızdan anahtarınıza, güvenle inşa ediyoruz.
             </h1>
+            <p className="mt-6 max-w-2xl text-lead text-white/80 animate-(--animate-hero-in) [animation-delay:140ms]">
+              Ocean İnşaat; kat karşılığı, anahtar teslim konut ve kentsel dönüşüm projelerinde arsa analizinden iskân ve tapu teslimine kadar her aşamayı
+              mühendis kontrolünde, yazılı ve şeffaf biçimde yürütür.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3 animate-(--animate-hero-in) [animation-delay:220ms]">
+              <ButtonLink href="/teklif-al?hizmet=kat-karsiligi" variant="light" size="lg" data-event="start_quote" data-event-location="hero">
+                Arsanızı Değerlendirelim <ArrowRight aria-hidden className="size-4" />
+              </ButtonLink>
+              <ButtonLink href="/projeler" variant="outline-light" size="lg">
+                Projelerimiz
+              </ButtonLink>
+              <ButtonAnchor href={`tel:${phone}`} variant="outline-light" size="lg" className="sm:hidden" data-event="click_phone" data-event-location="hero">
+                <Phone aria-hidden className="size-4" /> Hemen Ara
+              </ButtonAnchor>
+            </div>
           </div>
 
-          <div className="relative lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:min-h-0">
-            <div className="relative h-[clamp(6rem,calc(100dvh-27.5rem),19rem)] overflow-hidden rounded-(--radius-lg) bg-line lg:h-full lg:rounded-(--radius-xl)">
+          {/* Mobilde tam genişlik arka plan, masaüstünde sağ sütunda çerçeveli fotoğraf */}
+          <figure className="absolute inset-0 -z-20 m-0 lg:relative lg:inset-auto lg:z-auto lg:row-span-2 lg:aspect-[3/4] lg:max-h-[min(44rem,calc(100dvh-12rem))] lg:self-center lg:justify-self-end lg:w-full">
+            <div className="relative h-full overflow-hidden lg:rounded-(--radius-xl) lg:shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] lg:ring-1 lg:ring-white/10">
               <Image
-                src="/images/site/salon-beyaz-duvar.jpg"
-                alt="Açık renk duvarları ve beyaz koltuğu olan aydınlık, modern bir salon"
+                src="/images/projects/kadikoy-merdivenkoy-okay-apartmani/kadikoy-merdivenkoy-okay-apartmani-hero.avif"
+                alt="Ocean İnşaat’ın görev aldığı, Kadıköy Merdivenköy’de tamamlanmış çok katlı konut binası"
                 fill
                 priority
                 fetchPriority="high"
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover object-[60%_62%] lg:object-[60%_50%]"
+                sizes="(min-width: 1024px) 36vw, 100vw"
+                className="object-cover object-[50%_30%]"
               />
+              <div aria-hidden className="absolute inset-0 bg-linear-to-b from-navy-950/80 via-navy-950/85 to-navy-950 lg:hidden" />
             </div>
-            <div className="absolute bottom-5 -left-10 hidden w-[clamp(9rem,20dvh,14rem)] overflow-hidden rounded-(--radius-lg) border-4 border-soft bg-line shadow-(--shadow-lift) lg:block">
-              <Image src="/images/site/renk-secimi-kartela.jpg" alt="Renk seçimi için açılmış boya kartelası" width={448} height={299} sizes="224px" className="aspect-[3/2] object-cover" />
-            </div>
-          </div>
+            <figcaption className="absolute bottom-4 left-4 hidden rounded-full bg-navy-950/75 px-4 py-2 text-sm font-medium text-white backdrop-blur lg:block">
+              Karma kullanım konut projesi · Kadıköy
+            </figcaption>
+          </figure>
 
-          {/* Mobilde fiyatlar ilk ekranda, görselin hemen altında */}
-          <MobilePriceStrip packages={packages} location="hero" />
-
-          <div className="grid grid-cols-2 gap-2 animate-(--animate-hero-in) [animation-delay:220ms] lg:col-start-1 lg:row-start-3 lg:mt-[clamp(1rem,3dvh,2rem)] lg:flex lg:flex-wrap lg:gap-3">
-            <ButtonLink href="/teklif-al" size="lg" className="px-3 lg:hidden">
-              Teklif Al <ArrowRight aria-hidden className="size-4" />
-            </ButtonLink>
-            <ButtonAnchor href={`tel:${phone}`} variant="outline" size="lg" className="px-3 lg:hidden" data-event="click_phone" data-event-location="hero">
-              <Phone aria-hidden className="size-4" /> Hemen Ara
-            </ButtonAnchor>
-            <Magnetic className="hidden lg:inline-block">
-              <ButtonLink href="/boya-fiyatlari" size="lg">
-                Boya Fiyatlarını İncele
-              </ButtonLink>
-            </Magnetic>
-            <span className="hidden lg:inline-block">
-              <ButtonLink href="/teklif-al" variant="outline" size="lg">
-                Hemen Teklif Al <ArrowRight aria-hidden className="size-4" />
-              </ButtonLink>
-            </span>
-          </div>
-
-          <p className="mt-2 max-w-xl text-[0.9375rem] text-muted animate-(--animate-hero-in) [animation-delay:140ms] lg:col-start-1 lg:row-start-2 lg:mt-[clamp(0.75rem,2.4dvh,1.5rem)] lg:text-lead">
-            Ocean İnşaat ile ev boyama, boya badana ve iç mekân yenileme hizmetlerini keşfedin. Dairenize uygun fiyatları inceleyin, ihtiyaçlarınız için teklif
-            talebi oluşturun.
-          </p>
-
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-navy-900 animate-(--animate-hero-in) [animation-delay:300ms] lg:col-start-1 lg:row-start-4 lg:mt-[clamp(0.75rem,2.6dvh,2rem)] lg:self-start">
-            {heroAreas.map((a) => (
-              <li key={a.slug}>
-                {a.pagePublished ? (
-                  <Link href={areaPath(a.slug)} className="flex min-h-9 items-center gap-1.5 underline-offset-4 hover:underline">
-                    <MapPin aria-hidden className="size-4 text-ocean-600" />
-                    {a.name}
-                  </Link>
-                ) : (
-                  <span className="flex items-center gap-1.5">
-                    <MapPin aria-hidden className="size-4 text-ocean-600" />
-                    {a.name}
-                  </span>
-                )}
-              </li>
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-(--radius-lg) border border-white/15 bg-white/15 animate-(--animate-hero-in) [animation-delay:300ms] lg:col-start-1 lg:mt-12 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-navy-950/80 px-5 py-5">
+                <dt className="text-sm text-white/65">{s.label}</dt>
+                <dd className="mt-1 font-display text-2xl font-extrabold tracking-[-0.02em] text-white">{s.value}</dd>
+              </div>
             ))}
-          </ul>
-        </Container>
-
-        {/* 04 — Fiyat paneli: masaüstünde ilk ekranın alt kenarında (mobilde fiyatlar yukarıdaki şerittedir) */}
-        <Container className="hidden pb-6 lg:block">
-          <div className="grid grid-cols-[1fr_1fr_1fr_auto] overflow-hidden rounded-(--radius-xl) border border-line bg-white shadow-(--shadow-lift)">
-            {packages.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/ev-boyama/${p.slug}`}
-                data-event="select_painting_package"
-                data-event-label={p.roomType}
-                data-event-location="hero-preview"
-                className="group block border-r border-line px-8 py-[clamp(0.875rem,2.4dvh,1.75rem)] transition-colors duration-(--duration-hover) hover:bg-soft"
-              >
-                <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-muted">{p.roomType} ev boyama</span>
-                <span className="mt-1 block font-display text-[clamp(1.5rem,3.6dvh,1.875rem)] font-extrabold tracking-[-0.03em] text-navy-900 transition-colors group-hover:text-ocean-700">
-                  {formatPrice(p.price, p.currency)}
-                </span>
-              </Link>
-            ))}
-            <Link href="/boya-fiyatlari" className="link-arrow flex items-center justify-center gap-2 bg-navy-900 px-8 py-5 font-display font-semibold text-white transition-colors hover:bg-navy-700">
-              Tüm fiyatlar <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </div>
+          </dl>
         </Container>
       </section>
 
-      {/* 05 — Marka anlatımı */}
+      {/* Marka anlatımı */}
       <Section labelledBy="giris-baslik">
         <Container className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <h2 id="giris-baslik" data-reveal className="text-h1 font-extrabold">
-            Evinizde küçük bir değişim, yaşam alanınızda <span className="text-ocean-600">büyük bir yenilik.</span>
+            Sağlam yapılar, <span className="text-ocean-600">yazılı güvenceler</span> ve zamanında teslim.
           </h2>
           <div data-reveal style={idx(1)} className="self-end text-lead text-muted">
-            <p>
-              Ocean İnşaat, Sancaktepe merkezli bir yapı firmasıdır. İnşaat ve tadilat işlerindeki deneyimimizi, evinizin en hızlı yenilenen yüzeyine, yani
-              duvarlarına taşıyoruz.
-            </p>
-            <p className="mt-4">
-              Daire tipinize göre fiyatı baştan görürsünüz; kapsamı birlikte netleştirir, işi planlı biçimde uygularız. İhtiyaç duyarsanız boyayı alçı, tesisat
-              ve tadilat işleriyle birlikte tek elden yürütürüz.
-            </p>
+            <p>{about.paragraphs[0]}</p>
+            <p className="mt-4">{about.paragraphs[1]}</p>
             <Link href="/kurumsal" className="link-arrow mt-6 inline-flex items-center gap-1.5 text-base font-semibold text-navy-900 underline-offset-4 hover:underline">
               Ocean İnşaat hakkında <ArrowRight aria-hidden className="size-4" />
             </Link>
@@ -182,189 +192,119 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      {/* 06 — Hizmetler: bento düzeni, ana hizmet büyük */}
-      <Section tone="soft" labelledBy="hizmetler-baslik">
+      {/* Uzmanlık alanları: kat karşılığı büyük kart, diğer alanlar ızgara */}
+      <Section tone="soft" labelledBy="uzmanlik-baslik">
         <Container>
           <SectionHeader
-            id="hizmetler-baslik"
-            eyebrow="Hizmetlerimiz"
-            title="Boyadan tadilata, eviniz için tek muhatap"
+            id="uzmanlik-baslik"
+            eyebrow="Uzmanlık alanlarımız"
+            title="Her ölçekte yapı için tek sorumlu yüklenici"
             action={
               <Link href="/hizmetler" className="link-arrow inline-flex items-center gap-1.5 font-semibold text-navy-900 underline-offset-4 hover:underline">
                 Tüm hizmetler <ArrowRight aria-hidden className="size-4" />
               </Link>
             }
           />
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[auto_auto]">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Link
-              href="/ev-boyama"
+              href="/kat-karsiligi"
               data-reveal
-              className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-(--radius-xl) bg-navy-900 p-8 text-white md:col-span-2 lg:row-span-2 lg:p-10"
+              className="group relative isolate flex min-h-[28rem] flex-col justify-end overflow-hidden rounded-(--radius-xl) bg-navy-900 p-8 text-white md:col-span-2 lg:row-span-2 lg:p-10"
             >
               <div className="zoom-media absolute inset-0 -z-10">
-                <Image src="/images/site/salon-acik-renk-koltuk.jpg" alt="Açık renk boyanmış duvarları olan salon" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/55 to-navy-950/5" />
+                <Image
+                  src="/images/projects/sancaktepe-atak-apartmani-1/sancaktepe-atak-apartmani-1-01.jpeg"
+                  alt="Ocean İnşaat’ın Sancaktepe’de tamamladığı, dış cephesi bitmiş apartman"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/60 to-navy-950/10" />
               </div>
-              <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-[#8cc4f0]">Ana hizmetimiz</p>
-              <h3 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-white md:text-5xl">Ev Boyama</h3>
-              <p className="mt-3 max-w-md text-white/85">1+1, 2+1 ve 3+1 daireler için ilan edilmiş paket fiyatları ve planlı uygulama.</p>
+              <p className="font-display text-sm font-bold uppercase tracking-[0.14em] text-[#8cc4f0]">Öne çıkan hizmet</p>
+              <h3 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-white md:text-5xl">Kat Karşılığı İnşaat</h3>
+              <p className="mt-3 max-w-md text-white/85">
+                Arsa sahibinden nakit talep etmeden; şeffaf pay dağılımı, noter onaylı sözleşme ve tapulu daire teslimiyle arsanızı değerli bir yatırıma
+                dönüştürüyoruz.
+              </p>
               <span className="link-arrow mt-6 inline-flex items-center gap-2 font-display font-semibold">
-                Hizmeti incele <ArrowRight aria-hidden className="size-4" />
+                Süreci incele <ArrowRight aria-hidden className="size-4" />
               </span>
             </Link>
 
-            {services.map((s, i) => (
+            {EXPERTISE.map((e, i) => (
               <Link
-                key={s.slug}
-                href={`/hizmetler/${s.slug}`}
+                key={e.slug}
+                href={`/hizmetler/${e.slug}`}
                 data-reveal
                 style={idx((i % 4) + 1)}
-                className={`group flex flex-col justify-between rounded-(--radius-lg) border border-line bg-white p-6 transition-[border-color,box-shadow] duration-(--duration-card) hover:border-navy-900/30 hover:shadow-(--shadow-card) ${i === 6 ? 'md:col-span-2 lg:col-span-4' : ''}`}
+                className={`group flex flex-col rounded-(--radius-lg) border border-line bg-white p-6 transition-[border-color,box-shadow] duration-(--duration-card) hover:border-navy-900/30 hover:shadow-(--shadow-card) ${i >= 4 ? 'lg:col-span-2' : ''}`}
               >
-                <div className={i === 6 ? 'md:flex md:items-center md:justify-between md:gap-10' : ''}>
-                  <div>
-                    <h3 className="font-display text-xl font-bold tracking-[-0.015em] text-navy-900 transition-colors duration-(--duration-hover) group-hover:text-ocean-700">
-                      {SERVICE_LABELS[s.slug] ?? s.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-3 text-[0.9375rem] text-muted">{s.overview}</p>
-                  </div>
-                  <span className="link-arrow mt-5 inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-navy-900 md:mt-0">
-                    İncele <ArrowRight aria-hidden className="size-4" />
-                  </span>
-                </div>
+                <span className="grid size-11 place-items-center rounded-full bg-ocean-50 text-ocean-700">
+                  <e.icon aria-hidden className="size-5" strokeWidth={1.75} />
+                </span>
+                <h3 className="mt-5 font-display text-xl font-bold tracking-[-0.015em] text-navy-900 transition-colors duration-(--duration-hover) group-hover:text-ocean-700">
+                  {e.label}
+                </h3>
+                <p className="mt-2 line-clamp-3 flex-1 text-[0.9375rem] text-muted">{overview(e.slug) ?? e.fallback}</p>
+                <span className="link-arrow mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900">
+                  İncele <ArrowRight aria-hidden className="size-4" />
+                </span>
               </Link>
             ))}
           </div>
         </Container>
       </Section>
 
-      {/* 07 — Neden Ocean: kart yerine ince çizgili editoryal liste */}
-      <Section labelledBy="neden-baslik">
-        <Container className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+      {/* Kat karşılığı: arsa sahiplerine yönelik ana dönüşüm bölümü */}
+      <Section tone="navy" labelledBy="kat-karsiligi-baslik">
+        <Container className="grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
           <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
-            <p className="eyebrow mb-4">Neden Ocean İnşaat</p>
-            <h2 id="neden-baslik" className="text-h2 font-bold">
-              İşin başında net, sonunda düzenli.
+            <p className="eyebrow mb-4">Arsa sahipleri için</p>
+            <h2 id="kat-karsiligi-baslik" className="text-h2 font-bold">
+              {katKarsiligi.heading}
             </h2>
-            <p className="mt-5 text-lead text-muted">Bir ev boyama işinde aradığınız şeyleri sade bir düzene bağlıyoruz: açık fiyat, net kapsam, planlı uygulama.</p>
-          </div>
-          <ul className="border-t border-line">
-            {WHY.map((w, i) => (
-              <li key={w.title} data-reveal style={idx(i)} className="grid gap-4 border-b border-line py-7 sm:grid-cols-[auto_1fr] sm:gap-8">
-                <span className="grid size-12 place-items-center rounded-full bg-ocean-50 text-ocean-700">
-                  <w.icon aria-hidden className="size-5" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <h3 className="font-display text-xl font-bold text-navy-900">{w.title}</h3>
-                  <p className="mt-2 text-muted">{w.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
-      {/* 08 — Boya deneyimi: görsel + metin */}
-      <Section tone="navy" labelledBy="boya-deneyimi-baslik">
-        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <div data-reveal="image" className="relative aspect-[4/3] overflow-hidden rounded-(--radius-xl) bg-navy-800 lg:aspect-[5/4]">
-            <Image src="/images/site/modern-oturma-alani.jpg" alt="Açık renk boyanmış duvarları olan modern oturma alanı" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-          </div>
-          <div data-reveal style={idx(1)}>
-            <p className="eyebrow mb-4">Ev boyama</p>
-            <h2 id="boya-deneyimi-baslik" className="text-h2 font-bold">
-              İyi bir boya, iyi bir hazırlıkla başlar.
-            </h2>
-            <p className="mt-5 text-lead text-white/80">
-              Sonucu belirleyen çoğu zaman son kat değil, ondan önce yapılanlardır. Dairenizin durumuna göre hazırlığı ve uygulamayı şu başlıklarda ele alıyoruz:
-            </p>
-            <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {['Yüzey kontrolü ve onarım ihtiyacının belirlenmesi', 'Zemin, doğrama ve eşyaların korunması', 'Gereken yüzeylerde astar ve macun', 'Duvar ve tavan boya uygulaması', 'Renk ve boya türü tercihine göre planlama', 'Uygulama sonrası birlikte kontrol'].map((t) => (
-                <li key={t} className="flex gap-3 border-t border-white/15 pt-4 text-[0.9375rem] text-white/90">
-                  <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ocean-500" />
-                  {t}
+            <p className="mt-5 text-lead text-white/80">{katKarsiligi.intro}</p>
+            <ul className="mt-8 grid gap-3">
+              {katKarsiligi.reasons.map((r) => (
+                <li key={r} className="flex items-start gap-3 text-white/90">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ocean-500/20 text-[#8cc4f0]">
+                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+                  </span>
+                  {r}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-white/65">Hangi işlerin teklifinize dahil olduğu, dairenizin durumu değerlendirildikten sonra yazılı olarak netleştirilir.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/ev-boyama" variant="light" size="lg">
-                Ev boyama hizmeti
+            <div className="mt-10 flex flex-wrap gap-3">
+              <ButtonLink href="/teklif-al?hizmet=kat-karsiligi" variant="light" size="lg">
+                Ücretsiz ön değerlendirme <ArrowRight aria-hidden className="size-4" />
               </ButtonLink>
-              <ButtonLink href="/teklif-al?hizmet=ev-boyama" variant="outline-light" size="lg">
-                Teklif al
+              <ButtonLink href="/kat-karsiligi" variant="outline-light" size="lg">
+                Kat karşılığı süreci
               </ButtonLink>
             </div>
           </div>
+          <ol className="grid gap-px overflow-hidden rounded-(--radius-xl) border border-white/10 bg-white/10 sm:grid-cols-2">
+            {katKarsiligi.steps.map(([title, text], i) => (
+              <li key={title} data-reveal style={idx(i % 4)} className="bg-navy-900 p-7">
+                <span className="font-display text-sm font-bold tracking-[0.14em] text-[#8cc4f0]">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-3 font-display text-lg font-bold text-white">{title}</h3>
+                <p className="mt-2 text-[0.9375rem] text-white/70">{text}</p>
+              </li>
+            ))}
+          </ol>
         </Container>
       </Section>
 
-      {/* 09 — Öncesi / sonrası: yalnızca doğrulanmış gerçek çiftler yayınlandığında görünür */}
-      {comparisons.length > 0 && (
-        <Section labelledBy="oncesi-sonrasi-baslik">
-          <Container>
-            <SectionHeader id="oncesi-sonrasi-baslik" eyebrow="Öncesi & sonrası" title="Farkı kendiniz karşılaştırın" lead="Tamamladığımız işlerden gerçek kareler. Çizgiyi sürükleyerek iki durumu karşılaştırabilirsiniz." />
-            <div className="grid gap-10 lg:grid-cols-2">
-              {comparisons.slice(0, 2).map((c) => (
-                <BeforeAfter key={c.id} before={c.beforeSrc} after={c.afterSrc} title={c.title} />
-              ))}
-            </div>
-          </Container>
-        </Section>
-      )}
-
-      {/* 10 — Fiyatlar */}
-      <Section tone="soft" id="fiyatlar" labelledBy="fiyatlar-baslik">
-        <Container>
-          <SectionHeader
-            id="fiyatlar-baslik"
-            eyebrow="Şeffaf fiyat"
-            title="Ev Boyama Fiyatlarımız"
-            lead="Daire tipinize göre ilan edilen paket fiyatları. Nihai teklif, dairenizin durumu ve istediğiniz kapsam değerlendirildikten sonra netleşir."
-          />
-          <PriceCards packages={packages} />
-          <p className="mt-8 text-sm text-muted">
-            4+1, dubleks ve diğer daire tipleri için ilan edilmiş paket fiyatı yoktur;{' '}
-            <Link href="/teklif-al" className="text-link">
-              teklif formundan
-            </Link>{' '}
-            bilgilerinizi iletmeniz yeterlidir. Ayrıntılar için{' '}
-            <Link href="/boya-fiyatlari" className="text-link">
-              boya fiyatları sayfasına
-            </Link>{' '}
-            göz atın.
-          </p>
-        </Container>
-      </Section>
-
-      {/* 11 — Akıllı teklif önizlemesi */}
-      <Section labelledBy="secici-baslik">
-        <Container className="grid items-center gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
-          <div data-reveal>
-            <p className="eyebrow mb-4">Teklife başlayın</p>
-            <h2 id="secici-baslik" className="text-h2 font-bold">
-              Daire tipinizi seçin, teklif formuna hazır geçin.
-            </h2>
-            <p className="mt-5 text-lead text-muted">Seçtiğiniz paket teklif formunda işaretli gelir. Konumunuzu ve iletişim bilginizi ekleyerek talebinizi birkaç adımda tamamlayabilirsiniz.</p>
-          </div>
-          <div data-reveal style={idx(1)}>
-            <PricingSelector packages={packages.map((p) => ({ slug: p.slug, roomType: p.roomType, name: p.name, price: p.price, currency: p.currency, summary: p.summary }))} />
-          </div>
-        </Container>
-      </Section>
-
-      {/* 12 — Süreç */}
-      <ProcessSection />
-
-      {/* 13 — Seçili projeler */}
+      {/* Seçili projeler */}
       {featured.length > 0 && (
         <Section labelledBy="projeler-baslik">
           <Container>
             <SectionHeader
               id="projeler-baslik"
-              eyebrow="Projelerimiz"
-              title="Görev aldığımız yapı işlerinden seçmeler"
-              lead="Konut, kurumsal yapı ve turizm başlıklarında Ocean İnşaat’ın uygulama, koordinasyon ve taşeronluk kapsamında yer aldığı projeler."
+              eyebrow="Referanslarımız"
+              title="Sahada kanıtlanmış deneyim"
+              lead={`${sectors.join(', ')} başlıklarında Ocean İnşaat’ın yüklenici, uygulama ve koordinasyon kapsamında yer aldığı projelerden seçmeler.`}
               action={
                 <Link href="/projeler" className="link-arrow inline-flex items-center gap-1.5 font-semibold text-navy-900 underline-offset-4 hover:underline">
                   Tüm projeler <ArrowRight aria-hidden className="size-4" />
@@ -380,22 +320,130 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* 14 — Bölgeler */}
-      <AreasSection tone="soft" />
+      {/* Güvenceler */}
+      <Section tone="soft" labelledBy="neden-baslik">
+        <Container>
+          <SectionHeader
+            id="neden-baslik"
+            eyebrow="Neden Ocean İnşaat"
+            title="Yatırımınızı güvence altına alan çalışma düzeni"
+            lead="Bir inşaatta en büyük risk belirsizliktir. Her aşamanın ne zaman, nasıl ve hangi çıktıyla tamamlanacağını baştan yazılı hâle getiriyoruz."
+          />
+          <ul className="grid gap-px overflow-hidden rounded-(--radius-xl) border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {GUARANTEES.map((g, i) => (
+              <li key={g.title} data-reveal style={idx(i % 3)} className="bg-white p-8">
+                <g.icon aria-hidden className="size-7 text-ocean-600" strokeWidth={1.5} />
+                <h3 className="mt-5 font-display text-xl font-bold text-navy-900">{g.title}</h3>
+                <p className="mt-2 text-muted">{g.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
 
-      {/* 15 — SSS */}
-      <FaqSection scope="home" />
+      {/* Süreç */}
+      <ProcessSection tone="paper" steps={CONSTRUCTION_STEPS} title="Arsadan anahtara dört ana aşama" />
 
-      {/* 16 — Blog */}
+      {/* Ekip ve disiplinler */}
+      <Section tone="navy" labelledBy="ekip-baslik">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div data-reveal="image" className="relative aspect-[4/3] overflow-hidden rounded-(--radius-xl) bg-navy-800">
+            <Image
+              src="/images/projects/quattro-istanbul-serifali/quattro-istanbul-serifali-01.jpeg"
+              alt="Kule vinçlerle kaba inşaatı süren çok katlı karma kullanım projesi"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div data-reveal style={idx(1)}>
+            <p className="eyebrow mb-4">Tek çatı altında</p>
+            <h2 id="ekip-baslik" className="text-h2 font-bold">
+              Projenizin arkasında tam bir mühendislik ekibi.
+            </h2>
+            <p className="mt-5 text-lead text-white/80">
+              Mimari, statik, mekanik ve elektrik disiplinleri aynı masada çalışır; böylece projeniz sahaya hatasız ve eksiksiz iner.
+            </p>
+            <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {about.team.map(([role, desc]) => (
+                <li key={role} className="border-t border-white/15 pt-4">
+                  <span className="block font-display font-semibold text-white">{role}</span>
+                  <span className="text-sm text-white/65">{desc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </Section>
+
+      {/* Mevcut yapılar: tadilat, cephe ve yenileme */}
+      <Section labelledBy="tadilat-baslik">
+        <Container>
+          <SectionHeader
+            id="tadilat-baslik"
+            eyebrow="Mevcut yapınız için"
+            title="Tadilat, cephe ve yenileme işlerinde de yanınızdayız"
+            lead="Yeni yapıların yanında mevcut bina ve dairelerde yenileme işlerini aynı mühendislik disipliniyle yürütüyoruz."
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {RENOVATION.map((r, i) => (
+              <Link
+                key={r.href}
+                href={r.href}
+                data-reveal
+                style={idx(i)}
+                className="group flex flex-col rounded-(--radius-lg) border border-line bg-white p-6 transition-[border-color,box-shadow] duration-(--duration-card) hover:border-navy-900/30 hover:shadow-(--shadow-card)"
+              >
+                <h3 className="font-display text-lg font-bold text-navy-900 transition-colors group-hover:text-ocean-700">{r.title}</h3>
+                <p className="mt-2 flex-1 text-[0.9375rem] text-muted">{r.text}</p>
+                <span className="link-arrow mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900">
+                  İncele <ArrowRight aria-hidden className="size-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* İnşaat hizmet bölgeleri */}
+      <Section tone="soft" labelledBy="bolgeler-baslik">
+        <Container>
+          <SectionHeader
+            id="bolgeler-baslik"
+            eyebrow="Faaliyet bölgeleri"
+            title="İstanbul ve Kocaeli’de inşaat projeleri"
+            lead="Merkezimiz Sancaktepe’de. Anadolu Yakası’ndan Gebze ve Kocaeli’ye uzanan bölgede konut, ticari ve endüstriyel projeler üstleniyoruz."
+          />
+          <ul className="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+            {[...legacy.konum].sort((a, b) => Number(b.slug.startsWith('sancaktepe')) - Number(a.slug.startsWith('sancaktepe'))).map((k, i) => (
+              <li key={k.slug} data-reveal style={idx(i % 3)} className="border-b border-r border-line bg-white">
+                <Link href={`/konum/${k.slug}`} className="group block h-full p-7 transition-colors duration-(--duration-hover) hover:bg-ocean-50/50 md:p-8">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-ocean-700">
+                    <MapPin aria-hidden className="size-4" />
+                    {k.slug.startsWith('sancaktepe') ? 'Merkez' : 'Faaliyet bölgesi'}
+                  </span>
+                  <span className="mt-3 block font-display text-xl font-bold tracking-[-0.02em] text-navy-900 group-hover:text-ocean-700">{k.title}</span>
+                  <span className="mt-2 block text-[0.9375rem] text-muted">{k.metaDescription}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      {/* SSS */}
+      <FaqSection items={HOME_FAQS} />
+
+      {/* Rehber */}
       {posts.length > 0 && (
         <Section tone="soft" labelledBy="blog-baslik">
           <Container>
             <SectionHeader
               id="blog-baslik"
               eyebrow="Rehber"
-              title="Ev boyama hakkında bilmeniz gerekenler"
+              title="İnşaat ve kat karşılığı hakkında bilmeniz gerekenler"
               action={
-                <Link href="/blog" className="link-arrow inline-flex items-center gap-1.5 font-semibold text-navy-900 underline-offset-4 hover:underline">
+                <Link href="/blog/kategori/insaat-ve-yapi" className="link-arrow inline-flex items-center gap-1.5 font-semibold text-navy-900 underline-offset-4 hover:underline">
                   Tüm yazılar <ArrowRight aria-hidden className="size-4" />
                 </Link>
               }
@@ -409,8 +457,13 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* 17 — Kapanış */}
-      <CtaSection />
+      {/* Kapanış */}
+      <CtaSection
+        title="Arsanız veya projeniz için ilk görüşmeyi planlayalım."
+        text={`Arsanızın konumunu ve imar durumunu paylaşın; ön değerlendirmeyi yapıp size yazılı olarak dönelim. Dilerseniz ${formatPhone(phone)} numarasından doğrudan arayabilirsiniz.`}
+        quoteHref="/teklif-al?hizmet=kat-karsiligi"
+        whatsappMessage="Merhaba Ocean İnşaat, kat karşılığı / inşaat projesi hakkında bilgi almak istiyorum."
+      />
     </>
   );
 }

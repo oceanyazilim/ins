@@ -38,8 +38,8 @@ const STEP_TITLES: Record<StepId, string> = {
   hizmet: 'Hangi hizmeti almak istiyorsunuz?',
   daire: 'Daireniz hangi tipte?',
   kapsam: 'Neleri yaptırmak istiyorsunuz?',
-  durum: 'Dairenin şu anki durumu nedir?',
-  konum: 'Daire nerede?',
+  durum: 'Mülkün şu anki durumu nedir?',
+  konum: 'Mülk nerede?',
   foto: 'Fotoğraf eklemek ister misiniz?',
   iletisim: 'Size nasıl ulaşalım?',
   ozet: 'Bilgilerinizi kontrol edin',
@@ -279,7 +279,7 @@ export function QuoteForm({ packages, areas, phone, whatsapp, initial }: QuoteFo
     ['Hizmet', labelOf(SERVICE_TYPES, serviceType), 'hizmet'],
     ...(isPainting ? ([['Daire tipi', `${roomType ?? '—'}${pkg ? ` — ilan edilen fiyat ${formatPrice(pkg.price, pkg.currency)}` : ''}`, 'daire']] as [string, string, StepId][]) : []),
     ...(isPainting ? ([['İstenen kapsam', (v.scopeOptions ?? []).map((s) => labelOf(SCOPE_OPTIONS, s)).join(', ') || 'Belirtilmedi', 'kapsam']] as [string, string, StepId][]) : []),
-    ['Daire durumu', v.propertyState ? labelOf(PROPERTY_STATES, v.propertyState) : 'Belirtilmedi', 'durum'],
+    ['Mülk durumu', v.propertyState ? labelOf(PROPERTY_STATES, v.propertyState) : 'Belirtilmedi', 'durum'],
     ['Konum', [v.neighborhood, v.district, 'İstanbul'].filter(Boolean).join(' / '), 'konum'],
     ...(v.message ? ([['Açıklama', v.message, 'konum']] as [string, string, StepId][]) : []),
     ['Fotoğraf', photos.length ? `${photos.length} adet` : 'Eklenmedi', 'foto'],
@@ -462,7 +462,7 @@ export function QuoteForm({ packages, areas, phone, whatsapp, initial }: QuoteFo
         {step === 'foto' && (
           <div className="mt-6">
             <p className="text-muted">
-              İsteğe bağlıdır. Duvarların durumunu gösteren fotoğraflar değerlendirmeyi hızlandırır. En fazla {MAX_PHOTOS} adet; JPEG, PNG veya WebP; her biri en çok 8 MB.
+              İsteğe bağlıdır. Arsa, yapı veya duvarların durumunu gösteren fotoğraflar değerlendirmeyi hızlandırır. En fazla {MAX_PHOTOS} adet; JPEG, PNG veya WebP; her biri en çok 8 MB.
             </p>
             <label
               htmlFor="q-photos"
